@@ -1,0 +1,81 @@
+{
+	"actions": [],
+	"allow_import": 0,
+	"allow_rename": 0,
+	"autoname": "field:skill_name",
+	"creation": "2026-12-18 12:00:00.000000",
+	"doctype": "DocType",
+	"engine": "InnoDB",
+	"field_order": [
+		"skill_name",
+		"description",
+		"instructions",
+		"origin"
+	],
+	"fields": [
+		{
+			"fieldname": "skill_name",
+			"fieldtype": "Data",
+			"in_list_view": 1,
+			"label": "Skill Name",
+			"length": 60,
+			"reqd": 1,
+			"set_only_once": 1,
+			"unique": 1
+		},
+		{
+			"fieldname": "description",
+			"fieldtype": "Small Text",
+			"in_list_view": 1,
+			"label": "Description",
+			"reqd": 1
+		},
+		{
+			"fieldname": "instructions",
+			"fieldtype": "Long Text",
+			"label": "Instructions",
+			"reqd": 1
+		},
+		{
+			"default": "manual",
+			"fieldname": "origin",
+			"fieldtype": "Select",
+			"label": "Origin",
+			"options": "manual\nhook",
+			"read_only": 1
+		}
+	],
+	"index_web_pages_for_search": 0,
+	"issingle": 0,
+	"istable": 0,
+	"links": [],
+	"modified": "2026-12-18 12:00:00.000000",
+	"modified_by": "Administrator",
+	"module": "Compass AI",
+	"name": "Compass Skill",
+	"naming_rule": "By fieldname",
+	"owner": "Administrator",
+	"permissions": [
+		{
+			"create": 1,
+			"delete": 1,
+			"if_owner": 1,
+			"read": 1,
+			"role": "Compass Agent Builder",
+			"write": 1
+		},
+		{
+			"create": 1,
+			"delete": 1,
+			"export": 0,
+			"read": 1,
+			"role": "Compass Admin",
+			"write": 1
+		}
+	],
+	"sort_field": "modified",
+	"sort_order": "DESC",
+	"states": [],
+	"title_field": "skill_name",
+	"track_changes": 1
+}

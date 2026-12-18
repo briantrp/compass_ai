@@ -1,0 +1,161 @@
+{
+	"actions": [],
+	"allow_import": 0,
+	"allow_rename": 0,
+	"creation": "2026-12-18 12:00:00.000000",
+	"doctype": "DocType",
+	"engine": "InnoDB",
+	"field_order": [
+		"enabled",
+		"chat_provider",
+		"embedding_provider",
+		"retention_days",
+		"daily_token_limit",
+		"apps_section",
+		"apps",
+		"summary_section",
+		"summary_doctypes",
+		"blocks_section",
+		"field_blocks",
+		"tools_section",
+		"tool_overrides",
+		"state_section",
+		"vector_available",
+		"index_signature",
+		"rag_state"
+	],
+	"fields": [
+		{
+			"fieldname": "enabled",
+			"fieldtype": "Check",
+			"label": "Compass enabled",
+			"default": "0"
+		},
+		{
+			"fieldname": "chat_provider",
+			"fieldtype": "Link",
+			"label": "Chat provider",
+			"options": "Compass Provider",
+			"link_filters": "[[\"Compass Provider\",\"kind\",\"=\",\"chat\"]]"
+		},
+		{
+			"fieldname": "embedding_provider",
+			"fieldtype": "Link",
+			"label": "Embedding provider",
+			"options": "Compass Provider",
+			"link_filters": "[[\"Compass Provider\",\"kind\",\"=\",\"embedding\"]]"
+		},
+		{
+			"fieldname": "retention_days",
+			"fieldtype": "Int",
+			"label": "Retention days",
+			"default": "90",
+			"reqd": 1
+		},
+		{
+			"fieldname": "daily_token_limit",
+			"fieldtype": "Int",
+			"label": "Daily token limit",
+			"default": "200000",
+			"reqd": 1
+		},
+		{
+			"fieldname": "apps_section",
+			"fieldtype": "Section Break",
+			"label": "Apps"
+		},
+		{
+			"fieldname": "apps",
+			"fieldtype": "Table",
+			"label": "Apps",
+			"options": "Compass App Access"
+		},
+		{
+			"fieldname": "summary_section",
+			"fieldtype": "Section Break",
+			"label": "Summaries"
+		},
+		{
+			"fieldname": "summary_doctypes",
+			"fieldtype": "Table",
+			"label": "Blocked DocTypes for summaries",
+			"options": "Compass Summary DocType"
+		},
+		{
+			"fieldname": "blocks_section",
+			"fieldtype": "Section Break",
+			"label": "Blocked fields"
+		},
+		{
+			"fieldname": "field_blocks",
+			"fieldtype": "Table",
+			"label": "Field blocks",
+			"options": "Compass Field Block"
+		},
+		{
+			"fieldname": "tools_section",
+			"fieldtype": "Section Break",
+			"label": "Tools and skills"
+		},
+		{
+			"fieldname": "tool_overrides",
+			"fieldtype": "Table",
+			"label": "Tool overrides",
+			"options": "Compass Tool Override"
+		},
+		{
+			"fieldname": "state_section",
+			"fieldtype": "Section Break",
+			"label": "Service state",
+			"permlevel": 1
+		},
+		{
+			"fieldname": "vector_available",
+			"fieldtype": "Check",
+			"label": "Vector available",
+			"read_only": 1,
+			"permlevel": 1
+		},
+		{
+			"fieldname": "index_signature",
+			"fieldtype": "Data",
+			"label": "Index signature",
+			"read_only": 1,
+			"permlevel": 1
+		},
+		{
+			"fieldname": "rag_state",
+			"fieldtype": "Select",
+			"label": "RAG state",
+			"options": "off\nunavailable\nneeds_reindex\nreindexing\nready",
+			"default": "off",
+			"read_only": 1,
+			"permlevel": 1
+		}
+	],
+	"index_web_pages_for_search": 0,
+	"issingle": 1,
+	"istable": 0,
+	"links": [],
+	"modified": "2026-12-18 12:00:00.000000",
+	"modified_by": "Administrator",
+	"module": "Compass AI",
+	"name": "Compass Settings",
+	"owner": "Administrator",
+	"permissions": [
+		{
+			"role": "Compass Admin",
+			"permlevel": 0,
+			"read": 1,
+			"write": 1
+		},
+		{
+			"role": "Compass Admin",
+			"permlevel": 1,
+			"read": 1,
+			"write": 0
+		}
+	],
+	"states": [],
+	"track_changes": 1
+}

@@ -1,0 +1,102 @@
+{
+	"actions": [],
+	"allow_import": 0,
+	"allow_rename": 0,
+	"autoname": "hash",
+	"creation": "2026-12-18 12:00:00.000000",
+	"doctype": "DocType",
+	"engine": "InnoDB",
+	"field_order": [
+		"date",
+		"user",
+		"provider",
+		"tool",
+		"tokens_in",
+		"tokens_out",
+		"cost",
+		"errors"
+	],
+	"fields": [
+		{
+			"fieldname": "date",
+			"fieldtype": "Date",
+			"label": "Date",
+			"read_only": 1,
+			"reqd": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "user",
+			"fieldtype": "Data",
+			"label": "User",
+			"read_only": 1,
+			"length": 140,
+			"in_list_view": 1,
+			"description": "Empty for the sum row"
+		},
+		{
+			"fieldname": "provider",
+			"fieldtype": "Data",
+			"label": "Provider",
+			"read_only": 1,
+			"length": 140,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "tool",
+			"fieldtype": "Data",
+			"label": "Tool",
+			"read_only": 1,
+			"length": 140
+		},
+		{
+			"fieldname": "tokens_in",
+			"fieldtype": "Int",
+			"label": "Tokens In",
+			"read_only": 1,
+			"default": "0"
+		},
+		{
+			"fieldname": "tokens_out",
+			"fieldtype": "Int",
+			"label": "Tokens Out",
+			"read_only": 1,
+			"default": "0"
+		},
+		{
+			"fieldname": "cost",
+			"fieldtype": "Float",
+			"label": "Cost",
+			"read_only": 1,
+			"default": "0",
+			"precision": "6"
+		},
+		{
+			"fieldname": "errors",
+			"fieldtype": "Int",
+			"label": "Errors",
+			"read_only": 1,
+			"default": "0"
+		}
+	],
+	"index_web_pages_for_search": 0,
+	"issingle": 0,
+	"istable": 0,
+	"links": [],
+	"modified": "2026-12-18 12:00:00.000000",
+	"modified_by": "Administrator",
+	"module": "Compass AI",
+	"name": "Compass Usage Day",
+	"owner": "Administrator",
+	"permissions": [
+		{
+			"role": "Compass Admin",
+			"read": 1,
+			"permlevel": 0
+		}
+	],
+	"sort_field": "modified",
+	"sort_order": "DESC",
+	"states": [],
+	"track_changes": 0
+}
