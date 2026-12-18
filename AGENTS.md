@@ -1,4 +1,4 @@
-# AGENTS.md — Compass for Frappe
+# AGENTS.md: Compass for Frappe
 
 Rules for every coding agent and human working in this repository. `CLAUDE.md` points here.
 Detailed Frappe rules: `.agents/skills/compass-frappe-rules/SKILL.md`.
@@ -12,7 +12,7 @@ Detailed Frappe rules: `.agents/skills/compass-frappe-rules/SKILL.md`.
 - Open core (this repo, AGPL-3.0 intended, license not yet final) plus a separate private paid app `compass_enterprise` (governance, MCP server, audit, limits).
 - Other apps (e.g. `lizenzverwaltung`) are **consumers**: they plug tools, knowledge sources, skills and prompt text into Compass through hooks. Compass never imports a consumer.
 
-Status: planning. No application code yet. Work follows `docs/plans/<slug>/`.
+Status: early development, app skeleton only. Work follows `docs/plans/<slug>/`.
 
 ## Architecture principles
 
@@ -49,7 +49,7 @@ Status: planning. No application code yet. Work follows `docs/plans/<slug>/`.
 - No SQL built with string concatenation or f-strings. Use `frappe.qb` or bound parameters. Raw SQL ignores User Permissions.
 - Every `@frappe.whitelist()` function checks permission itself and keeps `allow_guest=False`. State-changing endpoints require `methods=["POST"]`.
 - No `frappe.db.commit()` in controllers or hooks. Only in patches and background jobs, and say why.
-- Visible text uses `_()` / `__()`. Translations: de, fr, it, en.
+- Visible text uses `_()` / `__()`. Translations are PO files in compass_ai/locale/ (de.po, fr.po, it.po, template main.pot), English is the source.
 - Patches are idempotent and listed in `patches.txt`, folder `patches/vX_Y_Z/`.
 - Fixtures are filtered to our own records, never an unfiltered export.
 - Settings live in Single DocTypes. Secrets in `Password` fields.
@@ -63,6 +63,13 @@ Status: planning. No application code yet. Work follows `docs/plans/<slug>/`.
 - No `eval`, no `new Function`, no inline event handlers built from data. Escape everything rendered from model output (`frappe.utils.escape_html`), then format.
 - Accessible: labels on controls, no state by colour alone, keyboard reachable.
 - Cache-busting through the bundle hash, never a hand-written `?v=`.
+
+## Documentation and writing
+
+- READMEs and docs are public (open source). Write plain, concrete English for readers who are not you.
+- No em dashes or en dashes. Use a colon, comma, period or parentheses.
+- No filler or marketing phrases ("seamless", "powerful", "revolutionary", "leverage", "unlock", "in today's world"). No announcements of what the text will do. State facts, name what is not done.
+- Do not claim features that do not exist. Mark planned things as planned.
 
 ## Tests
 

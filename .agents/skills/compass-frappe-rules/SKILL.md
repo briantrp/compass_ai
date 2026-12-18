@@ -59,7 +59,7 @@ Rules marked **[FAC]** come from the Frappe Assistant Core project docs (AGENTS.
 ## i18n
 
 - `_("text")` in Python, `__("text")` in JS. No string concatenation for sentences; use placeholders.
-- Keep `translations/de.csv`, `fr.csv`, `it.csv`. English is the source.
+- Keep `compass_ai/locale/de.po`, `fr.po`, `it.po` and the template `main.pot`. English is the source.
 
 ## Versioning
 

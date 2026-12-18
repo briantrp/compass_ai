@@ -14,3 +14,40 @@ site_config.json
 **/public/dist/
 **/public/js/*.bundle.*.js
 .ruff_cache/
+
+# Plans are local working documents. Keep only the readme and the template.
+docs/plans/*
+!docs/plans/README.md
+!docs/plans/_template/
+
+# Local planning workflow (ported from an internal Collabase repo, not published)
+.agents/features/
+.agents/porting-source/
+.agents/rules/
+.agents/skills/feature-plan/
+.agents/skills/fix-plan/
+.agents/skills/red-team/
+.agents/skills/create-core-request/
+.claude/agents/
+.claude/hooks/
+.claude/settings.local.json
+.claude/commands/feature-plan.md
+.claude/commands/feature-change.md
+.claude/commands/fix-plan.md
+.claude/commands/red-team.md
+.claude/commands/diagnose.md
+.claude/commands/create-core-request.md
+.agents/fixes/
+.agents/red-team/
+
+# throwaway spikes
+spikes/
+
+*.mo
+.coverage
+htmlcov/
+
+# frontend build output (NEW-27)
+compass_ai/public/frontend/
+
+frontend/coverage/

@@ -1,0 +1,15 @@
+[project]
+name = "compass_ai"
+authors = [{ name = "Infometis AG", email = "dev@infometis.invalid" }]
+description = "AI platform for Frappe: bring your own model, search, tools and skills."
+requires-python = ">=3.10"
+readme = "README.md"
+dynamic = ["version"]
+dependencies = []
+
+[build-system]
+requires = ["flit_core >=3.4,<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.bench.frappe-dependencies]
+frappe = ">=16.67.0,<17.0.0"
