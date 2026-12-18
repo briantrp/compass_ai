@@ -108,7 +108,13 @@ def open_licenses(ctx, args: dict) -> dict:
 	rows = frappe.get_list(
 		"License",
 		fields=["name", "customer", "valid_until"],
-		filters=[["valid_until", "between", [frappe.utils.today(), frappe.utils.add_days(frappe.utils.today(), days)]]],
+		filters=[
+			[
+				"valid_until",
+				"between",
+				[frappe.utils.today(), frappe.utils.add_days(frappe.utils.today(), days)],
+			]
+		],
 		order_by="valid_until asc",
 		limit=MAX_ROWS,
 	)

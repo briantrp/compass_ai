@@ -1,4 +1,4 @@
-# <Feature> — Design
+# <Feature>: Design
 v1 | YYYY-MM-DD | first version
 
 ## Flow

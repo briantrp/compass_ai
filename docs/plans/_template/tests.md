@@ -1,6 +1,6 @@
-# <Feature> — Test list
+# <Feature>: Test list
 v1 | YYYY-MM-DD
 
-| # | Layer (logic / permission / integration / UI) | Given – When – Then |
+| # | Layer (logic / permission / integration / UI) | Given, when, then |
 |---|---|---|
-| 1 | permission | User A may read X, user B may not – B asks – B gets nothing |
+| 1 | permission | User A may read X, user B may not; B asks, B gets nothing |

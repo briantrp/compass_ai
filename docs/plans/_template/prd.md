@@ -1,4 +1,4 @@
-# <Feature> — PRD
+# <Feature>: PRD
 v1 | YYYY-MM-DD | first version
 
 ## Problem

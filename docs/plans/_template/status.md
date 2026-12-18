@@ -1,4 +1,4 @@
-# <Feature> — Status
+# <Feature>: Status
 
 State: draft
 

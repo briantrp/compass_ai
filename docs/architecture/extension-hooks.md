@@ -31,6 +31,8 @@ Signature:
 
 ```python
 def tools() -> list[dict]: ...
+
+
 # each dict: {"name", "description", "parameters", "read_only", "handler"}
 # handler is a dotted path to: def handler(ctx: ToolContext, args: dict) -> HandlerReturn
 ```
@@ -55,18 +57,22 @@ compass_tools = ["my_app.compass.tools"]
 # my_app/compass.py
 import frappe
 
+
 def tools() -> list[dict]:
-    return [{
-        "name": "my_app_open_todos",
-        "description": "List open ToDo records of the user.",
-        "parameters": {"type": "object", "properties": {}},
-        "read_only": True,
-        "handler": "my_app.compass.open_todos",
-    }]
+	return [
+		{
+			"name": "my_app_open_todos",
+			"description": "List open ToDo records of the user.",
+			"parameters": {"type": "object", "properties": {}},
+			"read_only": True,
+			"handler": "my_app.compass.open_todos",
+		}
+	]
+
 
 def open_todos(ctx, args: dict) -> dict:
-    rows = frappe.get_list("ToDo", filters={"status": "Open"}, fields=["name", "description"], limit=20)
-    return {"ok": True, "data": rows, "sources": []}
+	rows = frappe.get_list("ToDo", filters={"status": "Open"}, fields=["name", "description"], limit=20)
+	return {"ok": True, "data": rows, "sources": []}
 ```
 
 ## compass_tool_policies
@@ -86,10 +92,11 @@ Example:
 ```python
 compass_tool_policies = ["my_app.compass.policy"]
 
+
 def policy(user: str, tool: str, args: dict) -> str:
-    if tool.startswith("my_app_") and "Accounts Manager" not in frappe.get_roles(user):
-        return "deny"
-    return "allow"
+	if tool.startswith("my_app_") and "Accounts Manager" not in frappe.get_roles(user):
+		return "deny"
+	return "allow"
 ```
 
 ## compass_knowledge_sources
@@ -111,8 +118,9 @@ Example:
 ```python
 compass_knowledge_sources = ["my_app.compass.sources"]
 
+
 def sources() -> dict:
-    return {"doctypes": ["Project Note", "Customer Request"], "attachments": False}
+	return {"doctypes": ["Project Note", "Customer Request"], "attachments": False}
 ```
 
 ## compass_skills
@@ -159,8 +167,9 @@ Example:
 ```python
 compass_prompt_contributions = ["my_app.compass.contribution"]
 
+
 def contribution(user: str) -> str | None:
-    return "Amounts in this app are in CHF."
+	return "Amounts in this app are in CHF."
 ```
 
 ## compass_audit_sinks
@@ -195,6 +204,7 @@ Example:
 ```python
 compass_audit_sinks = ["my_app.compass.log_event"]
 
+
 def log_event(event) -> None:
-    frappe.logger("my_app").info("compass event: %s", event.action)
+	frappe.logger("my_app").info("compass event: %s", event.action)
 ```

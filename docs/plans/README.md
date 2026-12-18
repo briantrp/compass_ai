@@ -12,3 +12,5 @@ One folder per feature: `docs/plans/<slug>/`, created by `/plan` from `_template
 | `changelog.md` | Created by `/change` |
 
 Approvals are written by the user's words, never by the agent.
+
+Plan folders (`docs/plans/<slug>/`) are git-ignored on purpose: they are local working documents. Only this readme and `_template/` are tracked.
