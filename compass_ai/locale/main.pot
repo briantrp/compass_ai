@@ -1,0 +1,1696 @@
+# Translations template for Compass for Frappe.
+# Copyright (C) 2026 Infometis AG
+# This file is distributed under the same license as the Compass for Frappe project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Compass for Frappe VERSION\n"
+"Report-Msgid-Bugs-To: dev@infometis.invalid\n"
+"POT-Creation-Date: 2026-12-18 14:47+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: dev@infometis.invalid\n"
+"Language-Team: dev@infometis.invalid\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#. Header text in the Compass Workspace
+#: compass_ai/compass_ai/workspace/compass/compass.json:3
+msgid "<span class=\"h4\"><b>Compass</b></span>"
+msgstr ""
+
+#: compass_ai/public/js/compass_forms.bundle.js:40
+msgid "AI generated, please check."
+msgstr ""
+
+#: compass_ai/api/summary.py:30
+#, python-brace-format
+msgid "AI is off: {0}."
+msgstr ""
+
+#: compass_ai/exceptions.py:97
+#, python-brace-format
+msgid "AI is off: {reason}."
+msgstr ""
+
+#: compass_ai/api/chat.py:63
+msgid "AI is switched off on this site."
+msgstr ""
+
+#: compass_ai/public/js/compass_forms.bundle.js:11
+msgid "AI is switched off."
+msgstr ""
+
+#. Label of the api_key (Password) field in DocType 'Compass Provider'
+#: compass_ai/compass_ai/doctype/compass_provider/compass_provider.json:59
+#: frontend/src/views/settings/ProviderForm.vue:147
+msgid "API key"
+msgstr ""
+
+#. Label of the allow_private_address (Check) field in DocType 'Compass
+#. Provider'
+#: compass_ai/compass_ai/doctype/compass_provider/compass_provider.json:82
+msgid "Allow private address"
+msgstr ""
+
+#. Label of the app (Data) field in DocType 'Compass App Access'
+#. Label of the app (Data) field in DocType 'Compass Index State'
+#: compass_ai/compass_ai/doctype/compass_app_access/compass_app_access.json:16
+#: compass_ai/compass_ai/doctype/compass_index_state/compass_index_state.json:22
+#: frontend/src/views/settings/AppsRag.vue:91 frontend/src/views/settings/OpsOverview.vue:88
+msgid "App"
+msgstr ""
+
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.py:77
+#, python-brace-format
+msgid "App {0} is listed more than once."
+msgstr ""
+
+#. Label of the approved_address (Data) field in DocType 'Compass Provider'
+#: compass_ai/compass_ai/doctype/compass_provider/compass_provider.json:89
+msgid "Approved address"
+msgstr ""
+
+#. Label of the apps_section (Section Break) field in DocType 'Compass
+#. Settings'
+#. Label of the apps (Table) field in DocType 'Compass Settings'
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.json:65
+msgid "Apps"
+msgstr ""
+
+#: compass_ai/public/js/compass_forms.bundle.js:130
+msgid "Ask Compass"
+msgstr ""
+
+#. Label of the base_url (Data) field in DocType 'Compass Provider'
+#: compass_ai/compass_ai/doctype/compass_provider/compass_provider.json:45
+#: frontend/src/views/settings/ProviderForm.vue:141
+msgid "Base URL"
+msgstr ""
+
+#. Label of the summary_doctypes (Table) field in DocType 'Compass Settings'
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.json:81
+msgid "Blocked DocTypes for summaries"
+msgstr ""
+
+#. Label of the blocks_section (Section Break) field in DocType 'Compass
+#. Settings'
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.json:87
+#: frontend/src/components/shell/AppSidebar.vue:44 frontend/src/router.ts:39
+#: frontend/src/views/settings/FieldBlocks.vue:53
+msgid "Blocked fields"
+msgstr ""
+
+#. Label of a shortcut in the Compass Workspace
+#: compass_ai/compass_ai/workspace/compass/compass.json:34 compass_ai/www/compass/index.py:26
+#: frontend/src/router.ts:32 frontend/src/router.ts:33 frontend/src/views/ChatPage.vue:99
+#: frontend/src/views/ChatPage.vue:102 frontend/src/views/settings/ProviderForm.vue:60
+#: frontend/src/views/settings/ProviderList.vue:77
+msgid "Chat"
+msgstr ""
+
+#: compass_ai/public/js/compass_launcher.bundle.js:231 frontend/src/views/ChatPanel.vue:42
+msgid "Chat could not be started"
+msgstr ""
+
+#. Label of the chat_provider (Link) field in DocType 'Compass Settings'
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.json:37
+#: frontend/src/views/settings/GeneralSettings.vue:98
+msgid "Chat provider"
+msgstr ""
+
+#: compass_ai/public/js/compass_launcher.bundle.js:165 frontend/src/views/ChatPanel.vue:103
+msgid "Close Kai"
+msgstr ""
+
+#. Name of a Workspace
+#: compass_ai/compass_ai/workspace/compass/compass.json:13 compass_ai/public/js/compass_forms.bundle.js:119
+#: compass_ai/www/compass/index.py:26 frontend/src/components/shell/AppSidebar.vue:99
+#: frontend/src/components/shell/AppSidebar.vue:101 frontend/src/views/settings/ToolsSkills.vue:89
+msgid "Compass"
+msgstr ""
+
+#. Name of a role
+#: compass_ai/compass_ai/doctype/compass_index_state/compass_index_state.json:79
+#: compass_ai/compass_ai/doctype/compass_provider/compass_provider.json:134
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.json:147
+#: compass_ai/compass_ai/doctype/compass_skill/compass_skill.json:72
+#: compass_ai/compass_ai/doctype/compass_usage_day/compass_usage_day.json:93
+msgid "Compass Admin"
+msgstr ""
+
+#. Name of a role
+#: compass_ai/compass_ai/doctype/compass_skill/compass_skill.json:64
+msgid "Compass Agent Builder"
+msgstr ""
+
+#. Name of a DocType
+#: compass_ai/compass_ai/doctype/compass_app_access/compass_app_access.json:35
+msgid "Compass App Access"
+msgstr ""
+
+#. Name of a DocType
+#: compass_ai/compass_ai/doctype/compass_conversation/compass_conversation.json:50
+msgid "Compass Conversation"
+msgstr ""
+
+#. Name of a DocType
+#: compass_ai/compass_ai/doctype/compass_field_block/compass_field_block.json:35
+msgid "Compass Field Block"
+msgstr ""
+
+#. Name of a DocType
+#: compass_ai/compass_ai/doctype/compass_index_state/compass_index_state.json:75
+msgid "Compass Index State"
+msgstr ""
+
+#. Name of a DocType
+#: compass_ai/compass_ai/doctype/compass_message/compass_message.json:91
+msgid "Compass Message"
+msgstr ""
+
+#. Name of a DocType
+#: compass_ai/compass_ai/doctype/compass_provider/compass_provider.json:130
+msgid "Compass Provider"
+msgstr ""
+
+#. Name of a DocType
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.json:143
+msgid "Compass Settings"
+msgstr ""
+
+#. Name of a DocType
+#: compass_ai/compass_ai/doctype/compass_skill/compass_skill.json:55 frontend/src/views/settings/SkillList.vue:95
+msgid "Compass Skill"
+msgstr ""
+
+#. Name of a DocType
+#: compass_ai/compass_ai/doctype/compass_summary_doctype/compass_summary_doctype.json:27
+msgid "Compass Summary DocType"
+msgstr ""
+
+#. Name of a DocType
+#: compass_ai/compass_ai/doctype/compass_tool_override/compass_tool_override.json:36
+msgid "Compass Tool Override"
+msgstr ""
+
+#. Name of a DocType
+#: compass_ai/compass_ai/doctype/compass_usage_day/compass_usage_day.json:89
+msgid "Compass Usage Day"
+msgstr ""
+
+#. Name of a role
+#: compass_ai/compass_ai/doctype/compass_conversation/compass_conversation.json:58
+#: compass_ai/compass_ai/doctype/compass_message/compass_message.json:98
+msgid "Compass User"
+msgstr ""
+
+#. Label of the enabled (Check) field in DocType 'Compass Settings'
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.json:31
+msgid "Compass enabled"
+msgstr ""
+
+#: compass_ai/www/compass/index.html:25
+msgid "Compass is not built. Run bench build --app compass_ai."
+msgstr ""
+
+#: compass_ai/permissions.py:27
+msgid "Compass records cannot be shared."
+msgstr ""
+
+#. Label of the content (Long Text) field in DocType 'Compass Message'
+#: compass_ai/compass_ai/doctype/compass_message/compass_message.json:41
+msgid "Content"
+msgstr ""
+
+#. Label of the context_doctype (Data) field in DocType 'Compass Conversation'
+#: compass_ai/compass_ai/doctype/compass_conversation/compass_conversation.json:26
+msgid "Context DocType"
+msgstr ""
+
+#. Label of the context_name (Data) field in DocType 'Compass Conversation'
+#: compass_ai/compass_ai/doctype/compass_conversation/compass_conversation.json:33
+msgid "Context Name"
+msgstr ""
+
+#. Label of the conversation (Link) field in DocType 'Compass Message'
+#: compass_ai/compass_ai/doctype/compass_message/compass_message.json:24
+#: frontend/src/components/chat/MessageList.vue:52
+msgid "Conversation"
+msgstr ""
+
+#: compass_ai/compass_ai/doctype/compass_message/compass_message.py:14
+msgid "Conversation not found."
+msgstr ""
+
+#. Label of the cost (Float) field in DocType 'Compass Usage Day'
+#: compass_ai/compass_ai/doctype/compass_usage_day/compass_usage_day.json:69
+msgid "Cost"
+msgstr ""
+
+#. Label of the daily_token_limit (Int) field in DocType 'Compass Settings'
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.json:58
+#: frontend/src/views/settings/GeneralSettings.vue:91
+msgid "Daily token limit"
+msgstr ""
+
+#. Label of the date (Date) field in DocType 'Compass Usage Day'
+#: compass_ai/compass_ai/doctype/compass_usage_day/compass_usage_day.json:23
+#: frontend/src/views/settings/OpsOverview.vue:100
+msgid "Date"
+msgstr ""
+
+#. Label of the description (Small Text) field in DocType 'Compass Skill'
+#: compass_ai/compass_ai/doctype/compass_skill/compass_skill.json:30 frontend/src/views/settings/SkillForm.vue:92
+msgid "Description"
+msgstr ""
+
+#. Label of the document_type (Data) field in DocType 'Compass Field Block'
+#. Label of the document_type (Data) field in DocType 'Compass Index State'
+#. Label of the document_type (Data) field in DocType 'Compass Summary DocType'
+#: compass_ai/compass_ai/doctype/compass_field_block/compass_field_block.json:16
+#: compass_ai/compass_ai/doctype/compass_index_state/compass_index_state.json:31
+#: compass_ai/compass_ai/doctype/compass_summary_doctype/compass_summary_doctype.json:15
+msgid "DocType"
+msgstr ""
+
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.py:90
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.py:114
+#, python-brace-format
+msgid "DocType {0} does not exist."
+msgstr ""
+
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.py:86
+#, python-brace-format
+msgid "DocType {0} is listed more than once."
+msgstr ""
+
+#. Label of the embedding_dimension (Int) field in DocType 'Compass Provider'
+#: compass_ai/compass_ai/doctype/compass_provider/compass_provider.json:117
+msgid "Embedding dimension"
+msgstr ""
+
+#. Label of the embedding_provider (Link) field in DocType 'Compass Settings'
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.json:44
+#: frontend/src/views/settings/GeneralSettings.vue:105
+msgid "Embedding provider"
+msgstr ""
+
+#. Description of the 'User' (Data) field in DocType 'Compass Usage Day'
+#: compass_ai/compass_ai/doctype/compass_usage_day/compass_usage_day.json:35
+msgid "Empty for the sum row"
+msgstr ""
+
+#. Label of the enabled (Check) field in DocType 'Compass Tool Override'
+#: compass_ai/compass_ai/doctype/compass_tool_override/compass_tool_override.json:24
+msgid "Enabled"
+msgstr ""
+
+#. Label of the error_kind (Data) field in DocType 'Compass Message'
+#: compass_ai/compass_ai/doctype/compass_message/compass_message.json:67
+msgid "Error Kind"
+msgstr ""
+
+#. Label of the errors (Int) field in DocType 'Compass Usage Day'
+#: compass_ai/compass_ai/doctype/compass_usage_day/compass_usage_day.json:77
+#: frontend/src/views/settings/OpsOverview.vue:103
+msgid "Errors"
+msgstr ""
+
+#. Label of the failed (Int) field in DocType 'Compass Index State'
+#: compass_ai/compass_ai/doctype/compass_index_state/compass_index_state.json:55
+#: frontend/src/components/chat/ToolChip.vue:22 frontend/src/views/settings/OpsOverview.vue:72
+#: frontend/src/views/settings/OpsOverview.vue:91
+msgid "Failed"
+msgstr ""
+
+#. Label of the field_blocks (Table) field in DocType 'Compass Settings'
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.json:92
+msgid "Field blocks"
+msgstr ""
+
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.py:107
+#, python-brace-format
+msgid "Field {0}.{1} is listed more than once."
+msgstr ""
+
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.py:116
+#, python-brace-format
+msgid "Field {1} does not exist on {0}."
+msgstr ""
+
+#. Label of the fieldname (Data) field in DocType 'Compass Field Block'
+#: compass_ai/compass_ai/doctype/compass_field_block/compass_field_block.json:23
+msgid "Fieldname"
+msgstr ""
+
+#. Description of the 'Tool key' (Data) field in DocType 'Compass Tool
+#. Override'
+#: compass_ai/compass_ai/doctype/compass_tool_override/compass_tool_override.json:19
+msgid "Format: tool:<app>:<name> or skill:<app>:<name>"
+msgstr ""
+
+#: compass_ai/chat/loop.py:204
+msgid "I could not finish the answer within the step limit."
+msgstr ""
+
+#. Label of the index_signature (Data) field in DocType 'Compass Settings'
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.json:122
+msgid "Index signature"
+msgstr ""
+
+#. Label of the instructions (Long Text) field in DocType 'Compass Skill'
+#: compass_ai/compass_ai/doctype/compass_skill/compass_skill.json:36
+#: frontend/src/views/settings/SkillForm.vue:102
+msgid "Instructions"
+msgstr ""
+
+#: compass_ai/public/js/compass_launcher.bundle.js:116
+msgid "Kai chat panel"
+msgstr ""
+
+#. Label of the kind (Select) field in DocType 'Compass Provider'
+#: compass_ai/compass_ai/doctype/compass_provider/compass_provider.json:36
+#: frontend/src/views/settings/ToolsSkills.vue:76
+msgid "Kind"
+msgstr ""
+
+#. Label of the last_message_at (Datetime) field in DocType 'Compass
+#. Conversation'
+#: compass_ai/compass_ai/doctype/compass_conversation/compass_conversation.json:40
+msgid "Last Message At"
+msgstr ""
+
+#. Label of the last_error_kind (Data) field in DocType 'Compass Index State'
+#: compass_ai/compass_ai/doctype/compass_index_state/compass_index_state.json:63
+msgid "Last error kind"
+msgstr ""
+
+#. Label of the last_synced_at (Datetime) field in DocType 'Compass Index
+#. State'
+#: compass_ai/compass_ai/doctype/compass_index_state/compass_index_state.json:40
+msgid "Last synced at"
+msgstr ""
+
+#. Label of the last_test_at (Datetime) field in DocType 'Compass Provider'
+#: compass_ai/compass_ai/doctype/compass_provider/compass_provider.json:103
+msgid "Last test at"
+msgstr ""
+
+#. Label of the last_test_error_kind (Data) field in DocType 'Compass Provider'
+#: compass_ai/compass_ai/doctype/compass_provider/compass_provider.json:110
+msgid "Last test error kind"
+msgstr ""
+
+#. Label of the last_test_ok (Check) field in DocType 'Compass Provider'
+#: compass_ai/compass_ai/doctype/compass_provider/compass_provider.json:96
+msgid "Last test ok"
+msgstr ""
+
+#. Label of the model (Data) field in DocType 'Compass Provider'
+#: compass_ai/compass_ai/doctype/compass_provider/compass_provider.json:52
+#: frontend/src/views/settings/ProviderForm.vue:142 frontend/src/views/settings/ProviderList.vue:66
+msgid "Model"
+msgstr ""
+
+#: compass_ai/api/chat.py:61
+msgid "No AI provider is set up."
+msgstr ""
+
+#: compass_ai/api/chat.py:38 compass_ai/api/guards.py:17 compass_ai/api/guards.py:37 compass_ai/api/summary.py:34
+#: compass_ai/compass_ai/doctype/compass_message/compass_message.py:17
+msgid "Not permitted"
+msgstr ""
+
+#: compass_ai/public/js/compass_launcher.bundle.js:110 compass_ai/public/js/compass_launcher.bundle.js:176
+msgid "Open Kai"
+msgstr ""
+
+#. Label of a shortcut in the Compass Workspace
+#: compass_ai/compass_ai/workspace/compass/compass.json:46 frontend/src/components/shell/AppSidebar.vue:47
+#: frontend/src/router.ts:42 frontend/src/views/settings/OpsOverview.vue:42
+msgid "Operations"
+msgstr ""
+
+#. Label of the origin (Select) field in DocType 'Compass Skill'
+#: compass_ai/compass_ai/doctype/compass_skill/compass_skill.json:43 frontend/src/views/settings/SkillList.vue:84
+#: frontend/src/views/settings/ToolsSkills.vue:77
+msgid "Origin"
+msgstr ""
+
+#. Label of the pending (Int) field in DocType 'Compass Index State'
+#: compass_ai/compass_ai/doctype/compass_index_state/compass_index_state.json:47
+#: frontend/src/views/settings/OpsOverview.vue:90
+msgid "Pending"
+msgstr ""
+
+#. Label of the price_in_per_1m (Currency) field in DocType 'Compass Provider'
+#: compass_ai/compass_ai/doctype/compass_provider/compass_provider.json:64
+#: frontend/src/views/settings/ProviderForm.vue:151
+msgid "Price in per 1M tokens"
+msgstr ""
+
+#. Label of the price_out_per_1m (Currency) field in DocType 'Compass Provider'
+#: compass_ai/compass_ai/doctype/compass_provider/compass_provider.json:70
+#: frontend/src/views/settings/ProviderForm.vue:152
+msgid "Price out per 1M tokens"
+msgstr ""
+
+#. Label of the provider (Data) field in DocType 'Compass Usage Day'
+#: compass_ai/compass_ai/doctype/compass_usage_day/compass_usage_day.json:40
+#: frontend/src/views/settings/OpsOverview.vue:67
+msgid "Provider"
+msgstr ""
+
+#. Label of the provider_name (Data) field in DocType 'Compass Provider'
+#: compass_ai/compass_ai/doctype/compass_provider/compass_provider.json:28
+msgid "Provider name"
+msgstr ""
+
+#: compass_ai/compass_ai/doctype/compass_provider/compass_provider.py:88
+#, python-brace-format
+msgid "Provider {0} is in use. Choose another provider in Compass Settings first."
+msgstr ""
+
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.py:73
+#, python-brace-format
+msgid "Provider {0} is not a {1} provider."
+msgstr ""
+
+#. Label of the rag_enabled (Check) field in DocType 'Compass App Access'
+#: compass_ai/compass_ai/doctype/compass_app_access/compass_app_access.json:23
+msgid "RAG enabled"
+msgstr ""
+
+#. Label of the rag_state (Select) field in DocType 'Compass Settings'
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.json:129
+msgid "RAG state"
+msgstr ""
+
+#: compass_ai/public/js/compass_launcher.bundle.js:233 frontend/src/components/shell/GateState.vue:68
+#: frontend/src/views/settings/GeneralSettings.vue:73 frontend/src/views/settings/GeneralSettings.vue:113
+#: frontend/src/views/settings/ProviderForm.vue:176 frontend/src/views/settings/SkillForm.vue:108
+msgid "Reload"
+msgstr ""
+
+#. Label of the retention_days (Int) field in DocType 'Compass Settings'
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.json:51
+msgid "Retention days"
+msgstr ""
+
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.py:65
+msgid "Retention must be at least 1 day."
+msgstr ""
+
+#. Label of the role (Select) field in DocType 'Compass Message'
+#: compass_ai/compass_ai/doctype/compass_message/compass_message.json:33
+#: frontend/src/views/settings/ProviderForm.vue:140 frontend/src/views/settings/ProviderList.vue:65
+msgid "Role"
+msgstr ""
+
+#. Label of the state_section (Section Break) field in DocType 'Compass
+#. Provider'
+#. Label of the state_section (Section Break) field in DocType 'Compass
+#. Settings'
+#: compass_ai/compass_ai/doctype/compass_provider/compass_provider.json:76
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.json:109
+msgid "Service state"
+msgstr ""
+
+#. Label of a shortcut in the Compass Workspace
+#: compass_ai/compass_ai/workspace/compass/compass.json:40 frontend/src/components/shell/AppSidebar.vue:160
+msgid "Settings"
+msgstr ""
+
+#. Label of the skill_name (Data) field in DocType 'Compass Skill'
+#: compass_ai/compass_ai/doctype/compass_skill/compass_skill.json:20
+msgid "Skill Name"
+msgstr ""
+
+#: compass_ai/public/js/compass_forms.bundle.js:25
+msgid "Something went wrong."
+msgstr ""
+
+#: compass_ai/exceptions.py:102
+#, python-brace-format
+msgid "Something went wrong. Error id: {id}."
+msgstr ""
+
+#. Label of the sources (JSON) field in DocType 'Compass Message'
+#: compass_ai/compass_ai/doctype/compass_message/compass_message.json:53
+#: frontend/src/components/chat/SourceList.vue:12 frontend/src/components/chat/SourceList.vue:13
+msgid "Sources"
+msgstr ""
+
+#. Label of the status (Select) field in DocType 'Compass Message'
+#: compass_ai/compass_ai/doctype/compass_message/compass_message.json:60
+msgid "Status"
+msgstr ""
+
+#. Label of the summary_section (Section Break) field in DocType 'Compass
+#. Settings'
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.json:76
+#: frontend/src/components/shell/AppSidebar.vue:45 frontend/src/router.ts:40
+#: frontend/src/views/settings/SummaryDoctypes.vue:39
+msgid "Summaries"
+msgstr ""
+
+#: compass_ai/api/summary.py:32 compass_ai/public/js/compass_forms.bundle.js:23
+msgid "Summaries are not enabled for this document type."
+msgstr ""
+
+#: compass_ai/public/js/compass_forms.bundle.js:126
+msgid "Summarise"
+msgstr ""
+
+#: compass_ai/public/js/compass_forms.bundle.js:35
+msgid "Summarising in the background"
+msgstr ""
+
+#: compass_ai/public/js/compass_forms.bundle.js:61
+msgid "Summary"
+msgstr ""
+
+#: compass_ai/public/js/compass_forms.bundle.js:43
+msgid "Summary failed"
+msgstr ""
+
+#: compass_ai/public/js/compass_forms.bundle.js:38
+msgid "Summary ready"
+msgstr ""
+
+#: compass_ai/exceptions.py:86 frontend/src/api/errors.ts:97
+msgid "The AI provider could not be reached."
+msgstr ""
+
+#: compass_ai/exceptions.py:92 frontend/src/api/errors.ts:94
+msgid "The AI provider declined to answer this request."
+msgstr ""
+
+#: compass_ai/exceptions.py:89 frontend/src/api/errors.ts:88
+msgid "The AI provider did not answer in time. Try again."
+msgstr ""
+
+#: compass_ai/public/js/compass_forms.bundle.js:19
+msgid "The AI provider did not answer."
+msgstr ""
+
+#: compass_ai/exceptions.py:90 frontend/src/api/errors.ts:90
+msgid "The AI provider is busy. Try again in a moment."
+msgstr ""
+
+#: compass_ai/exceptions.py:88 frontend/src/api/errors.ts:86
+msgid "The AI provider rejected the credentials. Ask a Compass admin to check the provider."
+msgstr ""
+
+#: compass_ai/exceptions.py:98 frontend/src/api/errors.ts:105
+msgid "The answer was interrupted. Try again."
+msgstr ""
+
+#: compass_ai/compass_ai/doctype/compass_provider/compass_provider.py:63
+msgid "The base URL is too long."
+msgstr ""
+
+#: compass_ai/compass_ai/doctype/compass_provider/compass_provider.py:69
+msgid "The base URL must not contain a query or a fragment."
+msgstr ""
+
+#: compass_ai/compass_ai/doctype/compass_provider/compass_provider.py:68
+msgid "The base URL must not contain credentials."
+msgstr ""
+
+#: compass_ai/compass_ai/doctype/compass_provider/compass_provider.py:65
+msgid "The base URL must start with https:// (http:// only for an approved private address)."
+msgstr ""
+
+#: compass_ai/compass_ai/doctype/compass_provider/compass_provider.py:67
+msgid "The base URL needs a host name."
+msgstr ""
+
+#: compass_ai/exceptions.py:91 frontend/src/api/errors.ts:92
+msgid "The conversation is too long for the model. Start a new conversation."
+msgstr ""
+
+#: compass_ai/api/chat.py:67
+msgid "The daily limit of this site is reached. Try again tomorrow."
+msgstr ""
+
+#: compass_ai/public/js/compass_forms.bundle.js:13
+msgid "The daily token limit is reached."
+msgstr ""
+
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.py:67
+msgid "The daily token limit must be at least 1."
+msgstr ""
+
+#: compass_ai/compass_ai/doctype/compass_skill/compass_skill.py:23
+#, python-brace-format
+msgid "The description may have at most {0} characters."
+msgstr ""
+
+#: compass_ai/api/chat.py:84 compass_ai/chat/loop.py:155
+msgid "The document context is no longer accessible."
+msgstr ""
+
+#: compass_ai/public/js/compass_forms.bundle.js:17
+msgid "The document has no text to summarise."
+msgstr ""
+
+#: compass_ai/public/js/compass_forms.bundle.js:15
+msgid "The document is too long to summarise."
+msgstr ""
+
+#: compass_ai/ops.py:31
+msgid "The embedding settings changed. Reload the page and confirm again."
+msgstr ""
+
+#: compass_ai/ops.py:27
+msgid "The index does not need a rebuild right now."
+msgstr ""
+
+#: compass_ai/compass_ai/doctype/compass_skill/compass_skill.py:26
+#, python-brace-format
+msgid "The instructions may have at most {0} characters."
+msgstr ""
+
+#: compass_ai/admin_service.py:140
+msgid "The provider address changed. Reload the page and approve it again."
+msgstr ""
+
+#: compass_ai/exceptions.py:95 frontend/src/api/errors.ts:99
+msgid "The provider address is not allowed. A Compass admin must approve it."
+msgstr ""
+
+#: compass_ai/api/chat.py:110
+msgid "The question is too long."
+msgstr ""
+
+#: compass_ai/compass_ai/doctype/compass_skill/compass_skill.py:17
+msgid "The skill name may only contain lowercase letters, digits, hyphen and underscore (1 to 60 characters)."
+msgstr ""
+
+#: compass_ai/admin_service.py:149
+msgid "This address can never be approved."
+msgstr ""
+
+#: compass_ai/public/js/compass_forms.bundle.js:21
+msgid "This document may not be read."
+msgstr ""
+
+#. Label of the title (Data) field in DocType 'Compass Conversation'
+#: compass_ai/compass_ai/doctype/compass_conversation/compass_conversation.json:19
+msgid "Title"
+msgstr ""
+
+#. Label of the tokens_in (Int) field in DocType 'Compass Message'
+#. Label of the tokens_in (Int) field in DocType 'Compass Usage Day'
+#: compass_ai/compass_ai/doctype/compass_message/compass_message.json:75
+#: compass_ai/compass_ai/doctype/compass_usage_day/compass_usage_day.json:55
+msgid "Tokens In"
+msgstr ""
+
+#. Label of the tokens_out (Int) field in DocType 'Compass Message'
+#. Label of the tokens_out (Int) field in DocType 'Compass Usage Day'
+#: compass_ai/compass_ai/doctype/compass_message/compass_message.json:82
+#: compass_ai/compass_ai/doctype/compass_usage_day/compass_usage_day.json:62
+msgid "Tokens Out"
+msgstr ""
+
+#. Label of the tool (Data) field in DocType 'Compass Usage Day'
+#: compass_ai/compass_ai/doctype/compass_usage_day/compass_usage_day.json:48
+#: frontend/src/views/settings/OpsOverview.vue:78 frontend/src/views/settings/ToolsSkills.vue:87
+msgid "Tool"
+msgstr ""
+
+#. Label of the tool_calls (JSON) field in DocType 'Compass Message'
+#: compass_ai/compass_ai/doctype/compass_message/compass_message.json:47
+msgid "Tool Calls"
+msgstr ""
+
+#. Label of the tool_key (Data) field in DocType 'Compass Tool Override'
+#: compass_ai/compass_ai/doctype/compass_tool_override/compass_tool_override.json:16
+msgid "Tool key"
+msgstr ""
+
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.py:125
+#, python-brace-format
+msgid "Tool key {0} is listed more than once."
+msgstr ""
+
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.py:130
+#, python-brace-format
+msgid "Tool key {0} is not valid. Use tool:<app>:<name> or skill:<app>:<name>."
+msgstr ""
+
+#. Label of the tool_overrides (Table) field in DocType 'Compass Settings'
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.json:103
+msgid "Tool overrides"
+msgstr ""
+
+#: compass_ai/tools/registry.py:110
+#, python-brace-format
+msgid "Tool {0} changes data and cannot be switched on."
+msgstr ""
+
+#. Label of the tools_section (Section Break) field in DocType 'Compass
+#. Settings'
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.json:98
+#: frontend/src/components/shell/AppSidebar.vue:46 frontend/src/router.ts:41
+#: frontend/src/views/settings/ToolsSkills.vue:65
+msgid "Tools and skills"
+msgstr ""
+
+#. Label of the user (Data) field in DocType 'Compass Usage Day'
+#: compass_ai/compass_ai/doctype/compass_usage_day/compass_usage_day.json:31
+msgid "User"
+msgstr ""
+
+#. Label of the vector_available (Check) field in DocType 'Compass Settings'
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.json:115
+msgid "Vector available"
+msgstr ""
+
+#: compass_ai/api/chat.py:108
+msgid "Write a question first."
+msgstr ""
+
+#: compass_ai/api/summary.py:38 compass_ai/exceptions.py:96 frontend/src/api/errors.ts:101
+#: frontend/src/api/errors.ts:118
+msgid "Your daily AI limit is reached. It resets tomorrow."
+msgstr ""
+
+#. Option for the 'Role' (Select) field in DocType 'Compass Message'
+#: compass_ai/compass_ai/doctype/compass_message/compass_message.json:34
+msgid "assistant"
+msgstr ""
+
+#. Option for the 'Kind' (Select) field in DocType 'Compass Provider'
+#: compass_ai/compass_ai/doctype/compass_provider/compass_provider.json:37
+msgid "chat"
+msgstr ""
+
+#. Option for the 'Status' (Select) field in DocType 'Compass Message'
+#: compass_ai/compass_ai/doctype/compass_message/compass_message.json:61
+msgid "done"
+msgstr ""
+
+#. Option for the 'Kind' (Select) field in DocType 'Compass Provider'
+#: compass_ai/compass_ai/doctype/compass_provider/compass_provider.json:37
+msgid "embedding"
+msgstr ""
+
+#. Option for the 'Status' (Select) field in DocType 'Compass Message'
+#: compass_ai/compass_ai/doctype/compass_message/compass_message.json:61
+msgid "error"
+msgstr ""
+
+#. Option for the 'Origin' (Select) field in DocType 'Compass Skill'
+#: compass_ai/compass_ai/doctype/compass_skill/compass_skill.json:44
+msgid "hook"
+msgstr ""
+
+#. Option for the 'Origin' (Select) field in DocType 'Compass Skill'
+#: compass_ai/compass_ai/doctype/compass_skill/compass_skill.json:44
+msgid "manual"
+msgstr ""
+
+#. Option for the 'RAG state' (Select) field in DocType 'Compass Settings'
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.json:130
+msgid "needs_reindex"
+msgstr ""
+
+#. Option for the 'RAG state' (Select) field in DocType 'Compass Settings'
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.json:130
+msgid "off"
+msgstr ""
+
+#. Option for the 'RAG state' (Select) field in DocType 'Compass Settings'
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.json:130
+msgid "ready"
+msgstr ""
+
+#. Option for the 'RAG state' (Select) field in DocType 'Compass Settings'
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.json:130
+msgid "reindexing"
+msgstr ""
+
+#. Option for the 'Status' (Select) field in DocType 'Compass Message'
+#: compass_ai/compass_ai/doctype/compass_message/compass_message.json:61
+msgid "running"
+msgstr ""
+
+#. Option for the 'Status' (Select) field in DocType 'Compass Message'
+#: compass_ai/compass_ai/doctype/compass_message/compass_message.json:61
+msgid "stopped"
+msgstr ""
+
+#. Option for the 'RAG state' (Select) field in DocType 'Compass Settings'
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.json:130
+msgid "unavailable"
+msgstr ""
+
+#. Option for the 'Role' (Select) field in DocType 'Compass Message'
+#: compass_ai/compass_ai/doctype/compass_message/compass_message.json:34
+msgid "user"
+msgstr ""
+
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.py:93
+#, python-brace-format
+msgid "{0} belongs to Compass and cannot be summarised."
+msgstr ""
+
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.py:91
+#, python-brace-format
+msgid "{0} is a child table and cannot be summarised."
+msgstr ""
+
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.py:92
+#, python-brace-format
+msgid "{0} is a single DocType and cannot be summarised."
+msgstr ""
+
+#: compass_ai/compass_ai/doctype/compass_settings/compass_settings.py:119
+#, python-brace-format
+msgid "{0}.{1} is a password field. Password fields are always blocked."
+msgstr ""
+
+#: frontend/src/views/settings/OpsOverview.vue:17
+msgid "30 days"
+msgstr ""
+
+#: frontend/src/views/settings/OpsOverview.vue:16
+msgid "7 days"
+msgstr ""
+
+#: frontend/src/views/settings/SkillForm.vue:87
+msgid "A skill runs with the permissions of the user who asks. It cannot give access to more data."
+msgstr ""
+
+#: frontend/src/components/chat/DataFlowNote.vue:12
+msgid "AI can make mistakes. Verify results."
+msgstr ""
+
+#: frontend/src/components/chat/DataFlowNote.vue:11
+#, python-brace-format
+msgid "AI can make mistakes. Verify results. Data goes to {0}."
+msgstr ""
+
+#: frontend/src/api/errors.ts:103 frontend/src/api/errors.ts:116 frontend/src/views/ChatPage.vue:58
+#: frontend/src/views/ChatPanel.vue:43
+msgid "AI is off."
+msgstr ""
+
+#: frontend/src/views/settings/FieldBlocks.vue:61
+msgid "Actions"
+msgstr ""
+
+#: frontend/src/views/settings/SummaryDoctypes.vue:54
+msgid "Add"
+msgstr ""
+
+#: frontend/src/views/settings/ProviderForm.vue:133 frontend/src/views/settings/ProviderList.vue:51
+#: frontend/src/views/settings/ProviderList.vue:59
+msgid "Add provider"
+msgstr ""
+
+#: frontend/src/views/settings/SkillForm.vue:80 frontend/src/views/settings/SkillList.vue:70
+msgid "Add skill"
+msgstr ""
+
+#: frontend/src/views/settings/SkillList.vue:23 frontend/src/views/settings/ToolsSkills.vue:35
+msgid "All"
+msgstr ""
+
+#: frontend/src/views/settings/FieldBlocks.vue:66
+msgid "All documents"
+msgstr ""
+
+#: frontend/src/views/settings/FieldBlocks.vue:67
+msgid "All fields of type Password"
+msgstr ""
+
+#: frontend/src/views/ChatPage.vue:86
+msgid "Answer finished"
+msgstr ""
+
+#: frontend/src/components/admin/PrivateAddressApproval.vue:39
+msgid "Approve"
+msgstr ""
+
+#: frontend/src/components/admin/PrivateAddressApproval.vue:32 frontend/src/views/settings/ProviderForm.vue:171
+msgid "Approve private address"
+msgstr ""
+
+#: frontend/src/views/settings/ProviderForm.vue:155
+#, python-brace-format
+msgid "Approved private address: {0}"
+msgstr ""
+
+#: frontend/src/components/shell/AppSidebar.vue:43 frontend/src/router.ts:38
+#: frontend/src/views/settings/AppsRag.vue:75
+msgid "Apps and knowledge"
+msgstr ""
+
+#: frontend/src/components/chat/ChatComposer.vue:75 frontend/src/components/chat/ChatComposer.vue:76
+msgid "Ask Kai"
+msgstr ""
+
+#: frontend/src/components/shell/GateState.vue:78
+msgid "Ask a Compass admin to switch it on."
+msgstr ""
+
+#: frontend/src/views/settings/FieldBlocks.vue:97
+msgid "Block field"
+msgstr ""
+
+#: frontend/src/components/admin/PrivateAddressApproval.vue:40
+#: frontend/src/components/admin/ReindexConfirm.vue:27 frontend/src/components/chat/ConversationList.vue:79
+#: frontend/src/components/shell/SidebarChatList.vue:115
+msgid "Cancel"
+msgstr ""
+
+#: frontend/src/components/shell/AppSidebar.vue:107
+msgid "Close sidebar"
+msgstr ""
+
+#: frontend/src/components/shell/GateState.vue:21
+msgid "Compass could not start"
+msgstr ""
+
+#: frontend/src/components/shell/GateState.vue:26
+msgid "Compass is not available for your account"
+msgstr ""
+
+#: frontend/src/components/shell/GateState.vue:40
+msgid "Compass is switched off on this site."
+msgstr ""
+
+#: frontend/src/views/settings/GeneralSettings.vue:78
+msgid "Compass is switched on"
+msgstr ""
+
+#: frontend/src/views/settings/ProviderList.vue:42
+msgid "Connection failed"
+msgstr ""
+
+#: frontend/src/api/errors.ts:130
+msgid "Connection lost. Check your network and try again."
+msgstr ""
+
+#: frontend/src/views/ChatPage.vue:108
+msgid "Connection lost. Loading the saved answer."
+msgstr ""
+
+#: frontend/src/views/settings/ProviderList.vue:41
+msgid "Connection works"
+msgstr ""
+
+#: frontend/src/components/shell/SidebarChatList.vue:92
+msgid "Conversation options"
+msgstr ""
+
+#: frontend/src/components/chat/ConversationList.vue:37
+msgid "Conversations"
+msgstr ""
+
+#: frontend/src/components/admin/PrivateAddressApproval.vue:36
+msgid "Could not approve."
+msgstr ""
+
+#: frontend/src/views/settings/OpsOverview.vue:60
+msgid "Could not load the overview."
+msgstr ""
+
+#: frontend/src/views/settings/ProviderForm.vue:137
+msgid "Could not load the provider."
+msgstr ""
+
+#: frontend/src/views/settings/ProviderList.vue:56
+msgid "Could not load the providers."
+msgstr ""
+
+#: frontend/src/views/settings/GeneralSettings.vue:72
+msgid "Could not load the settings."
+msgstr ""
+
+#: frontend/src/views/settings/SkillForm.vue:82
+msgid "Could not load the skill."
+msgstr ""
+
+#: frontend/src/views/settings/SkillList.vue:78
+msgid "Could not load the skills."
+msgstr ""
+
+#: frontend/src/views/settings/ToolsSkills.vue:67
+msgid "Could not load the tools."
+msgstr ""
+
+#: frontend/src/components/admin/SettingsSaveBar.vue:20
+msgid "Could not save."
+msgstr ""
+
+#: frontend/src/views/settings/AppsRag.vue:68
+msgid "Could not start the rebuild."
+msgstr ""
+
+#: frontend/src/components/chat/ChatMessage.vue:69
+msgid "Created by AI"
+msgstr ""
+
+#: frontend/src/components/shell/AppSidebar.vue:177
+msgid "Dark theme"
+msgstr ""
+
+#: frontend/src/components/chat/ConversationList.vue:81 frontend/src/components/shell/SidebarChatList.vue:99
+#: frontend/src/components/shell/SidebarChatList.vue:117
+msgid "Delete"
+msgstr ""
+
+#: frontend/src/components/chat/ConversationList.vue:64
+msgid "Delete conversation"
+msgstr ""
+
+#: frontend/src/components/chat/ConversationList.vue:76 frontend/src/components/shell/SidebarChatList.vue:112
+msgid "Delete this conversation?"
+msgstr ""
+
+#: frontend/src/components/admin/SettingsSaveBar.vue:16
+msgid "Discard changes"
+msgstr ""
+
+#: frontend/src/views/settings/FieldBlocks.vue:59 frontend/src/views/settings/FieldBlocks.vue:82
+#: frontend/src/views/settings/OpsOverview.vue:89 frontend/src/views/settings/SummaryDoctypes.vue:52
+msgid "Document type"
+msgstr ""
+
+#: frontend/src/components/admin/ReindexConfirm.vue:17
+#, python-brace-format
+msgid "Documents to index: {0}"
+msgstr ""
+
+#: frontend/src/components/chat/ToolChip.vue:22
+msgid "Done"
+msgstr ""
+
+#: frontend/src/views/settings/ProviderForm.vue:61 frontend/src/views/settings/ProviderList.vue:77
+msgid "Embedding"
+msgstr ""
+
+#: frontend/src/views/settings/GeneralSettings.vue:43
+msgid "Enter a whole number of 0 or more. 0 means no limit."
+msgstr ""
+
+#: frontend/src/views/settings/GeneralSettings.vue:38
+msgid "Enter a whole number of 1 or more."
+msgstr ""
+
+#: frontend/src/views/settings/OpsOverview.vue:70 frontend/src/views/settings/OpsOverview.vue:80
+msgid "Errors in period"
+msgstr ""
+
+#: frontend/src/views/settings/OpsOverview.vue:69 frontend/src/views/settings/OpsOverview.vue:79
+msgid "Errors today"
+msgstr ""
+
+#: frontend/src/views/settings/FieldBlocks.vue:60 frontend/src/views/settings/FieldBlocks.vue:87
+#: frontend/src/views/settings/FieldBlocks.vue:91
+msgid "Field"
+msgstr ""
+
+#: frontend/src/components/chat/SuggestionChips.vue:11
+msgid "Find documents that mention a customer name."
+msgstr ""
+
+#: frontend/src/components/shell/AppSidebar.vue:41 frontend/src/router.ts:35
+#: frontend/src/views/settings/GeneralSettings.vue:66
+msgid "General"
+msgstr ""
+
+#: frontend/src/components/chat/EmptyChat.vue:12
+msgid "Hello"
+msgstr ""
+
+#: frontend/src/components/chat/EmptyChat.vue:12
+#, python-brace-format
+msgid "Hello, {0}"
+msgstr ""
+
+#: frontend/src/views/ChatPanel.vue:93 frontend/src/views/ChatPanel.vue:94
+msgid "History"
+msgstr ""
+
+#: frontend/src/components/chat/EmptyChat.vue:14
+msgid "I am Kai. I answer with what you may see in your apps."
+msgstr ""
+
+#: frontend/src/views/settings/AppsRag.vue:93 frontend/src/views/settings/OpsOverview.vue:86
+msgid "Index"
+msgstr ""
+
+#: frontend/src/views/settings/AppsRag.vue:51
+#, python-brace-format
+msgid "Indexing ({0} open)"
+msgstr ""
+
+#: frontend/src/components/chat/MessageList.vue:75
+msgid "Jump to latest"
+msgstr ""
+
+#: frontend/src/views/settings/SummaryDoctypes.vue:40
+msgid "Kai can summarise documents of every type except the ones listed here."
+msgstr ""
+
+#: frontend/src/views/ChatPage.vue:85
+msgid "Kai is answering"
+msgstr ""
+
+#: frontend/src/api/errors.ts:120
+msgid "Kai is still answering. Wait for the answer or stop it."
+msgstr ""
+
+#: frontend/src/components/shell/GateState.vue:40 frontend/src/components/shell/GateState.vue:42
+#: frontend/src/components/shell/GateState.vue:45
+msgid "Kai is switched off"
+msgstr ""
+
+#: frontend/src/views/ChatPage.vue:84
+msgid "Kai is thinking"
+msgstr ""
+
+#: frontend/src/views/settings/GeneralSettings.vue:84
+msgid "Keep conversations for (days)"
+msgstr ""
+
+#: frontend/src/views/ChatPage.vue:68
+msgid "Knowledge from your apps is off: no app is switched on for it."
+msgstr ""
+
+#: frontend/src/views/ChatPage.vue:70
+msgid "Knowledge from your apps is off: no embedding provider is set up."
+msgstr ""
+
+#: frontend/src/views/ChatPage.vue:74
+msgid "Knowledge from your apps is off: the search index is being rebuilt."
+msgstr ""
+
+#: frontend/src/views/ChatPage.vue:76
+msgid "Knowledge from your apps is off: the search index is out of date."
+msgstr ""
+
+#: frontend/src/views/ChatPage.vue:72
+msgid "Knowledge from your apps is off: this database has no vector support."
+msgstr ""
+
+#: frontend/src/views/settings/AppsRag.vue:79
+msgid "Knowledge needs an embedding provider. Add one under Providers first."
+msgstr ""
+
+#: frontend/src/components/shell/SidebarChatList.vue:32
+msgid "Last 7 days"
+msgstr ""
+
+#: frontend/src/views/settings/OpsOverview.vue:92
+msgid "Last error"
+msgstr ""
+
+#: frontend/src/views/settings/OpsOverview.vue:68
+msgid "Last test"
+msgstr ""
+
+#: frontend/src/components/shell/AppSidebar.vue:177
+msgid "Light theme"
+msgstr ""
+
+#: frontend/src/components/chat/ConversationList.vue:71 frontend/src/components/shell/SidebarChatList.vue:107
+#: frontend/src/views/settings/ProviderList.vue:84 frontend/src/views/settings/SkillList.vue:108
+msgid "Load more"
+msgstr ""
+
+#: frontend/src/main.ts:22
+msgid "Log in"
+msgstr ""
+
+#: frontend/src/views/settings/GeneralSettings.vue:110
+msgid "Manage providers"
+msgstr ""
+
+#: frontend/src/views/settings/ToolsSkills.vue:93
+#, python-brace-format
+msgid "Managed by {0}."
+msgstr ""
+
+#: frontend/src/api/errors.ts:126 frontend/src/components/chat/ChatComposer.vue:88
+msgid "Message is empty."
+msgstr ""
+
+#: frontend/src/views/settings/SkillList.vue:22
+msgid "Mine"
+msgstr ""
+
+#: frontend/src/views/settings/ProviderForm.vue:139 frontend/src/views/settings/ProviderList.vue:64
+#: frontend/src/views/settings/SkillForm.vue:88 frontend/src/views/settings/SkillList.vue:83
+#: frontend/src/views/settings/ToolsSkills.vue:75
+msgid "Name"
+msgstr ""
+
+#: frontend/src/components/shell/AppSidebar.vue:118
+msgid "New chat"
+msgstr ""
+
+#: frontend/src/components/chat/ConversationList.vue:40 frontend/src/views/ChatPanel.vue:87
+msgid "New conversation"
+msgstr ""
+
+#: frontend/src/components/shell/GateState.vue:42
+msgid "No chat provider is set up."
+msgstr ""
+
+#: frontend/src/components/chat/ConversationList.vue:49
+msgid "No conversations yet."
+msgstr ""
+
+#: frontend/src/components/shell/SidebarChatList.vue:66
+msgid "No conversations yet. Start one."
+msgstr ""
+
+#: frontend/src/components/shell/SidebarChatList.vue:67
+msgid "No matches."
+msgstr ""
+
+#: frontend/src/views/settings/ProviderList.vue:58
+msgid "No provider is set up yet."
+msgstr ""
+
+#: frontend/src/views/settings/SkillList.vue:79
+msgid "No skills yet."
+msgstr ""
+
+#: frontend/src/views/settings/ToolsSkills.vue:90
+msgid "Not supported"
+msgstr ""
+
+#: frontend/src/views/settings/ProviderList.vue:43
+msgid "Not tested"
+msgstr ""
+
+#: frontend/src/views/settings/FieldBlocks.vue:93
+msgid "Not verified here. The server checks the name."
+msgstr ""
+
+#: frontend/src/views/settings/OpsOverview.vue:61
+msgid "Nothing to show for this period."
+msgstr ""
+
+#: frontend/src/views/settings/AppsRag.vue:49
+msgid "Off"
+msgstr ""
+
+#: frontend/src/components/shell/SidebarChatList.vue:33
+msgid "Older"
+msgstr ""
+
+#: frontend/src/views/settings/ToolsSkills.vue:78
+msgid "On"
+msgstr ""
+
+#: frontend/src/views/ChatPanel.vue:100
+msgid "Open full page"
+msgstr ""
+
+#: frontend/src/components/shell/GateState.vue:76
+msgid "Open settings"
+msgstr ""
+
+#: frontend/src/components/shell/AppShell.vue:54
+msgid "Open sidebar"
+msgstr ""
+
+#: frontend/src/views/settings/OpsOverview.vue:43
+msgid "Period"
+msgstr ""
+
+#: frontend/src/components/shell/AppSidebar.vue:42 frontend/src/router.ts:36 frontend/src/router.ts:37
+#: frontend/src/views/settings/OpsOverview.vue:65 frontend/src/views/settings/ProviderForm.vue:133
+#: frontend/src/views/settings/ProviderList.vue:50
+msgid "Providers"
+msgstr ""
+
+#: frontend/src/components/admin/ReindexConfirm.vue:25
+msgid "Rebuild"
+msgstr ""
+
+#: frontend/src/components/admin/ReindexConfirm.vue:14 frontend/src/views/settings/AppsRag.vue:84
+msgid "Rebuild the search index"
+msgstr ""
+
+#: frontend/src/components/admin/ReindexConfirm.vue:16
+msgid "Rebuilding the search index takes a while. Answers use no app knowledge until it is done."
+msgstr ""
+
+#: frontend/src/views/settings/OpsOverview.vue:54
+msgid "Refresh"
+msgstr ""
+
+#: frontend/src/components/shell/GateState.vue:22
+msgid "Reload the page. If this keeps happening, ask a Compass admin."
+msgstr ""
+
+#: frontend/src/views/settings/FieldBlocks.vue:75 frontend/src/views/settings/SummaryDoctypes.vue:47
+msgid "Remove"
+msgstr ""
+
+#: frontend/src/views/settings/FieldBlocks.vue:74 frontend/src/views/settings/SummaryDoctypes.vue:46
+#, python-brace-format
+msgid "Remove {0}"
+msgstr ""
+
+#: frontend/src/components/chat/ToolChip.vue:21
+msgid "Running"
+msgstr ""
+
+#: frontend/src/components/admin/SettingsSaveBar.vue:13
+msgid "Save"
+msgstr ""
+
+#: frontend/src/views/settings/ProviderForm.vue:163
+msgid "Save first, the test uses the saved settings."
+msgstr ""
+
+#: frontend/src/composables/useSaveFlow.ts:18 frontend/src/views/settings/GeneralSettings.vue:58
+#: frontend/src/views/settings/ProviderForm.vue:106 frontend/src/views/settings/SkillForm.vue:72
+msgid "Saved."
+msgstr ""
+
+#: frontend/src/components/shell/AppSidebar.vue:122
+msgid "Search"
+msgstr ""
+
+#: frontend/src/components/shell/AppSidebar.vue:129 frontend/src/components/shell/AppSidebar.vue:130
+msgid "Search chats"
+msgstr ""
+
+#: frontend/src/components/chat/ChatComposer.vue:84
+msgid "Send message"
+msgstr ""
+
+#: frontend/src/main.ts:18
+msgid "Session expired. Log in again to continue."
+msgstr ""
+
+#: frontend/src/components/shell/GateState.vue:31
+msgid "Settings are not available for your account"
+msgstr ""
+
+#: frontend/src/views/settings/SkillList.vue:73 frontend/src/views/settings/ToolsSkills.vue:70
+msgid "Show"
+msgstr ""
+
+#: frontend/src/components/chat/SuggestionChips.vue:10
+msgid "Show me my open tasks."
+msgstr ""
+
+#: frontend/src/views/settings/ToolsSkills.vue:87
+msgid "Skill"
+msgstr ""
+
+#: frontend/src/components/chat/ToolChip.vue:17
+#, python-brace-format
+msgid "Skill loaded: {0}"
+msgstr ""
+
+#: frontend/src/components/shell/AppSidebar.vue:50 frontend/src/router.ts:43 frontend/src/router.ts:44
+#: frontend/src/views/settings/SkillForm.vue:80 frontend/src/views/settings/SkillList.vue:69
+#: frontend/src/views/settings/ToolsSkills.vue:37
+msgid "Skills"
+msgstr ""
+
+#: frontend/src/components/shell/GateState.vue:36
+msgid "Skills are not available for your account"
+msgstr ""
+
+#: frontend/src/components/shell/AppShell.vue:31
+msgid "Skip to content"
+msgstr ""
+
+#: frontend/src/composables/useSettingsDoc.ts:63 frontend/src/views/settings/GeneralSettings.vue:112
+#: frontend/src/views/settings/ProviderForm.vue:175 frontend/src/views/settings/SkillForm.vue:107
+msgid "Someone else changed this. Reload to see the latest version."
+msgstr ""
+
+#: frontend/src/api/errors.ts:107 frontend/src/api/errors.ts:132
+#, python-brace-format
+msgid "Something went wrong. Error id: {0}."
+msgstr ""
+
+#: frontend/src/components/chat/SourceList.vue:31
+msgid "Source no longer available"
+msgstr ""
+
+#: frontend/src/components/chat/ChatComposer.vue:81
+msgid "Stop"
+msgstr ""
+
+#: frontend/src/components/chat/ChatMessage.vue:64
+msgid "Stopped"
+msgstr ""
+
+#: frontend/src/components/chat/ChatComposer.vue:81
+msgid "Stopping"
+msgstr ""
+
+#: frontend/src/components/admin/DoctypePicker.vue:34
+msgid "Suggestions"
+msgstr ""
+
+#: frontend/src/components/shell/AppSidebar.vue:92
+msgid "Switch to dark theme"
+msgstr ""
+
+#: frontend/src/components/shell/AppSidebar.vue:92
+msgid "Switch to light theme"
+msgstr ""
+
+#: frontend/src/views/settings/ToolsSkills.vue:95
+#, python-brace-format
+msgid "Switch {0}"
+msgstr ""
+
+#: frontend/src/views/settings/ProviderList.vue:67
+msgid "Test"
+msgstr ""
+
+#: frontend/src/views/settings/ProviderForm.vue:160
+msgid "Test connection"
+msgstr ""
+
+#: frontend/src/views/settings/ProviderForm.vue:71
+msgid "The address is not allowed."
+msgstr ""
+
+#: frontend/src/views/settings/ProviderForm.vue:76
+msgid "The answer was larger than allowed."
+msgstr ""
+
+#: frontend/src/views/settings/ProviderForm.vue:75
+msgid "The answer was not in the expected format."
+msgstr ""
+
+#: frontend/src/components/shell/GateState.vue:46
+msgid "The chat provider has not passed the connection test yet."
+msgstr ""
+
+#: frontend/src/views/settings/ProviderForm.vue:164
+msgid "The connection works."
+msgstr ""
+
+#: frontend/src/components/chat/ConversationList.vue:46 frontend/src/components/shell/SidebarChatList.vue:63
+msgid "The conversations could not be loaded."
+msgstr ""
+
+#: frontend/src/views/settings/SkillForm.vue:95
+msgid "The description is too long."
+msgstr ""
+
+#: frontend/src/views/settings/AppsRag.vue:82
+msgid "The embedding provider or model changed. The search index must be rebuilt."
+msgstr ""
+
+#: frontend/src/components/admin/ReindexConfirm.vue:19
+msgid "The embedding size is not known yet. Test the provider first."
+msgstr ""
+
+#: frontend/src/views/settings/ProviderForm.vue:153
+#, python-brace-format
+msgid "The following data goes to this provider: {0}. Check that this fits your data protection rules."
+msgstr ""
+
+#: frontend/src/views/settings/ProviderForm.vue:72
+msgid "The host name could not be resolved."
+msgstr ""
+
+#: frontend/src/views/settings/SkillForm.vue:104
+msgid "The instructions are too long."
+msgstr ""
+
+#: frontend/src/views/settings/ProviderForm.vue:149
+msgid "The key is stored encrypted and is never shown again. Leave the field as it is to keep it."
+msgstr ""
+
+#: frontend/src/api/errors.ts:124
+msgid "The message is too long."
+msgstr ""
+
+#: frontend/src/views/settings/ProviderForm.vue:73
+msgid "The provider did not answer in time."
+msgstr ""
+
+#: frontend/src/views/settings/ProviderForm.vue:84
+#, python-brace-format
+msgid "The provider refused the request ({0})."
+msgstr ""
+
+#: frontend/src/views/settings/ProviderForm.vue:74
+msgid "The provider rejected the key."
+msgstr ""
+
+#: frontend/src/views/settings/ProviderForm.vue:85
+#, python-brace-format
+msgid "The provider reported an error ({0})."
+msgstr ""
+
+#: frontend/src/views/settings/ProviderForm.vue:86
+msgid "The provider test failed."
+msgstr ""
+
+#: frontend/src/components/chat/ReasoningBlock.vue:22
+msgid "Thinking"
+msgstr ""
+
+#: frontend/src/components/admin/PrivateAddressApproval.vue:35
+msgid "This address is on a private network. Approve it only if you trust it."
+msgstr ""
+
+#: frontend/src/components/chat/ConversationList.vue:77 frontend/src/components/shell/SidebarChatList.vue:113
+msgid "This cannot be undone."
+msgstr ""
+
+#: frontend/src/api/errors.ts:122 frontend/src/components/chat/ContextBar.vue:12
+msgid "This document is no longer available as context."
+msgstr ""
+
+#: frontend/src/views/settings/SummaryDoctypes.vue:24
+msgid "This document type is already in the list."
+msgstr ""
+
+#: frontend/src/views/settings/FieldBlocks.vue:38
+msgid "This field is already blocked."
+msgstr ""
+
+#: frontend/src/views/settings/SkillForm.vue:85
+#, python-brace-format
+msgid "This skill comes from the app {0} and cannot be edited here."
+msgstr ""
+
+#: frontend/src/components/shell/SidebarChatList.vue:30 frontend/src/views/settings/OpsOverview.vue:15
+msgid "Today"
+msgstr ""
+
+#: frontend/src/views/settings/OpsOverview.vue:101
+msgid "Tokens in"
+msgstr ""
+
+#: frontend/src/views/settings/OpsOverview.vue:102
+msgid "Tokens out"
+msgstr ""
+
+#: frontend/src/views/settings/OpsOverview.vue:76 frontend/src/views/settings/ToolsSkills.vue:36
+msgid "Tools"
+msgstr ""
+
+#: frontend/src/components/chat/ChatMessage.vue:67 frontend/src/components/chat/ConversationList.vue:47
+#: frontend/src/components/shell/SidebarChatList.vue:64
+msgid "Try again"
+msgstr ""
+
+#: frontend/src/views/settings/AppsRag.vue:51
+msgid "Up to date"
+msgstr ""
+
+#: frontend/src/views/settings/OpsOverview.vue:98
+msgid "Usage"
+msgstr ""
+
+#: frontend/src/views/settings/AppsRag.vue:92
+msgid "Use in knowledge"
+msgstr ""
+
+#: frontend/src/views/settings/AppsRag.vue:101
+#, python-brace-format
+msgid "Use {0} in knowledge"
+msgstr ""
+
+#: frontend/src/components/chat/SuggestionChips.vue:9
+msgid "What can you do?"
+msgstr ""
+
+#: frontend/src/views/settings/OpsOverview.vue:72
+msgid "Works"
+msgstr ""
+
+#: frontend/src/components/shell/SidebarChatList.vue:31
+msgid "Yesterday"
+msgstr ""
+
+#: frontend/src/api/errors.ts:128
+msgid "You are not allowed to do this."
+msgstr ""
+
+#: frontend/src/components/admin/SettingsSaveBar.vue:18
+msgid "You have unsaved changes."
+msgstr ""
+
+#: frontend/src/composables/useSettingsDoc.ts:86
+msgid "You have unsaved changes. Leave anyway?"
+msgstr ""
+
+#: frontend/src/components/shell/GateState.vue:32
+msgid "You need the role Compass Admin to open the settings."
+msgstr ""
+
+#: frontend/src/components/shell/GateState.vue:37
+msgid "You need the role Compass Agent Builder or Compass Admin to edit skills."
+msgstr ""
+
+#: frontend/src/components/shell/GateState.vue:27
+msgid "You need the role Compass User. Ask a Compass admin to assign it."
+msgstr ""
+
+#: frontend/src/views/ChatPanel.vue:85
+msgid "Your assistant for this site"
+msgstr ""
+
+#: frontend/src/views/ChatPanel.vue:44
+msgid "Your daily AI limit is reached."
+msgstr ""
+
+#: frontend/src/views/ChatPage.vue:61
+#, python-brace-format
+msgid "Your daily AI limit is reached. You can ask again from {0}."
+msgstr ""
+
+#: frontend/src/views/settings/ProviderForm.vue:65
+msgid "texts of the apps switched on for knowledge"
+msgstr ""
+
+#: frontend/src/views/settings/ProviderForm.vue:67
+msgid "your chat messages"
+msgstr ""
+
+#: frontend/src/views/settings/SkillForm.vue:94 frontend/src/views/settings/SkillForm.vue:103
+#, python-brace-format
+msgid "{0} of {1} characters"
+msgstr ""
+
