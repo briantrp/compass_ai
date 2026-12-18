@@ -1,0 +1,33 @@
+# Run `pre-commit install --install-hooks -t pre-commit -t commit-msg`.
+# TODO (first plan): add Frappe semgrep rules (as Frappe Assistant Core does) and a pip-audit manual hook.
+exclude: "node_modules|.git/"
+default_stages: [pre-commit]
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+        files: "compass_ai.*"
+        exclude: ".*json$|.*txt$|.*csv|.*md|.*svg"
+      - id: check-merge-conflict
+      - id: check-ast
+      - id: check-json
+      - id: check-toml
+      - id: check-yaml
+      - id: debug-statements
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.1
+    hooks:
+      - id: ruff
+        name: "ruff linter"
+        args: ["--fix"]
+      - id: ruff-format
+        name: "ruff formatter"
+
+  - repo: https://github.com/alessandrojcm/commitlint-pre-commit-hook
+    rev: v9.18.0
+    hooks:
+      - id: commitlint
+        stages: [commit-msg]
+        additional_dependencies: ["@commitlint/config-conventional@19"]

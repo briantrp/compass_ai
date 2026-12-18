@@ -1,0 +1,27 @@
+# Frappe style: tabs, line length 110. Rules adapted from the Frappe Assistant Core setup
+# (F, E, W, I, UP, B) plus S (security) and C4 (comprehensions).
+target-version = "py310"
+line-length = 110
+
+[lint]
+select = ["F", "E", "W", "I", "UP", "B", "S", "C4"]
+ignore = [
+	"E501",  # line length is handled by the formatter
+	"W191",  # tabs are intended
+	"B023",
+	"B904",
+	"UP007",
+	"S101",  # asserts are fine in tests; revisit for app code
+]
+
+[lint.per-file-ignores]
+"**/tests/**" = ["S105", "S106", "S608"]
+"**/patches/**" = ["S608"]
+
+[lint.isort]
+known-first-party = ["compass_ai"]
+
+[format]
+indent-style = "tab"
+quote-style = "double"
+docstring-code-format = true

@@ -1,0 +1,16 @@
+*.pyc
+__pycache__/
+*.egg-info/
+.venv/
+node_modules/
+.DS_Store
+.idea/
+.vscode/
+*.log
+.env
+.env.*
+site_config.json
+# build output
+**/public/dist/
+**/public/js/*.bundle.*.js
+.ruff_cache/
