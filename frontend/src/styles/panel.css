@@ -1,0 +1,54 @@
+/* Tailwind 4 pipeline for the desk bubble: this text is adopted by a shadow root, never by the desk document. */
+@import "tailwindcss4" source(none);
+@import "tw-animate-css";
+@import "../chat/styles/theme.css";
+@import "./tokens.css";
+@import "./shared.css";
+/* kai.css has to live in the shadow root; the component import alone would land in the document head */
+@import "../components/kai/kai.css";
+
+@source "../chat";
+@source "../components/kai";
+@source "../components/ai-elements";
+@source "../components/brand";
+@source "../bubble.ts";
+
+@custom-variant dark (:host([data-theme="dark"]) &);
+
+@layer base {
+	* {
+		@apply border-border outline-ring/50;
+	}
+}
+
+/* Everything inherited from the desk stops at the shadow boundary; the panel starts from a clean slate. */
+:host {
+	all: initial;
+	display: block;
+	height: 100%;
+	background: var(--cp-bg);
+	color: var(--cp-text);
+	font-family: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+	line-height: 1.5;
+}
+
+.cp-panel {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	min-height: 0;
+}
+
+.cp-panel :focus-visible {
+	outline: 2px solid var(--cp-sky);
+	outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation: none !important;
+		transition: none !important;
+	}
+}
