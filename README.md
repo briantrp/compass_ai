@@ -2,11 +2,13 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.png" />
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-light.png" />
-    <img src="docs/assets/hero-light.png" alt="Compass chat: Kai answers a question about overdue invoices with a table and links to the documents" width="100%" />
+    <img src="docs/assets/hero-light.png" alt="Compass for Frappe: an AI assistant for Frappe and ERPNext that respects your permissions. Bring your own LLM, RAG, ACL-aware, read-only tools, skills. MCP, agents and write actions with approval are planned." width="100%" />
   </picture>
 </div>
 
 # Compass for Frappe
+
+![Frappe](https://img.shields.io/badge/Frappe-v16-0089FF) ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB) ![License](https://img.shields.io/badge/License-AGPL--3.0%20intended-blue) ![Status](https://img.shields.io/badge/Status-Phase%201-2fb3a6)
 
 Compass is an AI assistant app for Frappe and ERPNext. You connect your own language model (any OpenAI-compatible endpoint). The assistant, called Kai, reads data from the installed apps with the rights of the signed-in user and answers in a full-page chat, in a bubble on Desk forms, and in document summaries.
 
@@ -16,7 +18,7 @@ The screenshots in this file show a demo site with invented companies. The inter
 
 ## Status
 
-Phase 1 (Foundation) is built and running on a development site. The source code is not in this repository yet and follows with the first release. This repository currently holds the documentation, the project rules and the plan templates. There is no release, and the app has not had a security review by a third party.
+Phase 1 (Foundation) is built and running on a development site. There is no release yet, and the app has not had a security review by a third party. Expect rough edges.
 
 What exists in phase 1:
 
@@ -71,7 +73,7 @@ Tools and skills: each tool can be switched off.
 
 Details: `docs/user/data-and-privacy.md`.
 
-## Install (once the code is published)
+## Install
 
 Requirements:
 
