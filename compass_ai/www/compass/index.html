@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="{{ payload.transport.lang }}">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+	<title>{{ title }}</title>
+	<link rel="icon" type="image/svg+xml" href="/assets/compass_ai/images/compass-favicon.svg">
+	{% if assets %}
+	{% for css in assets.css %}<link rel="stylesheet" href="{{ css }}">
+	{% endfor %}
+	{% for file in assets.preload %}<link rel="modulepreload" href="{{ file }}">
+	{% endfor %}
+	{% endif %}
+</head>
+<body>
+	<div id="app"></div>
+	{% if assets %}
+	<script>
+		window.csrf_token = {{ payload.transport.csrf_token | tojson }};
+		window.__COMPASS_BOOT__ = {{ payload | tojson }};
+		window.translatedMessages = {{ messages | tojson }};
+	</script>
+	<script type="module" src="{{ assets.js }}"></script>
+	{% else %}
+	<p>{{ _("Compass is not built. Run bench build --app compass_ai.") }}</p>
+	{% endif %}
+</body>
+</html>
