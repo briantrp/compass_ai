@@ -1,0 +1,152 @@
+{
+	"actions": [],
+	"allow_rename": 0,
+	"autoname": "field:provider_name",
+	"creation": "2026-12-18 12:00:00.000000",
+	"doctype": "DocType",
+	"engine": "InnoDB",
+	"field_order": [
+		"provider_name",
+		"kind",
+		"base_url",
+		"model",
+		"api_key",
+		"price_in_per_1m",
+		"price_out_per_1m",
+		"state_section",
+		"allow_private_address",
+		"approved_address",
+		"last_test_ok",
+		"last_test_at",
+		"last_test_error_kind",
+		"embedding_dimension"
+	],
+	"fields": [
+		{
+			"fieldname": "provider_name",
+			"fieldtype": "Data",
+			"label": "Provider name",
+			"reqd": 1,
+			"unique": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "kind",
+			"fieldtype": "Select",
+			"label": "Kind",
+			"options": "chat\nembedding",
+			"reqd": 1,
+			"set_only_once": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "base_url",
+			"fieldtype": "Data",
+			"label": "Base URL",
+			"reqd": 1,
+			"length": 300
+		},
+		{
+			"fieldname": "model",
+			"fieldtype": "Data",
+			"label": "Model",
+			"reqd": 1,
+			"length": 140
+		},
+		{
+			"fieldname": "api_key",
+			"fieldtype": "Password",
+			"label": "API key"
+		},
+		{
+			"fieldname": "price_in_per_1m",
+			"fieldtype": "Currency",
+			"label": "Price in per 1M tokens",
+			"default": "0"
+		},
+		{
+			"fieldname": "price_out_per_1m",
+			"fieldtype": "Currency",
+			"label": "Price out per 1M tokens",
+			"default": "0"
+		},
+		{
+			"fieldname": "state_section",
+			"fieldtype": "Section Break",
+			"label": "Service state",
+			"permlevel": 1
+		},
+		{
+			"fieldname": "allow_private_address",
+			"fieldtype": "Check",
+			"label": "Allow private address",
+			"read_only": 1,
+			"permlevel": 1
+		},
+		{
+			"fieldname": "approved_address",
+			"fieldtype": "Data",
+			"label": "Approved address",
+			"read_only": 1,
+			"permlevel": 1
+		},
+		{
+			"fieldname": "last_test_ok",
+			"fieldtype": "Check",
+			"label": "Last test ok",
+			"read_only": 1,
+			"permlevel": 1
+		},
+		{
+			"fieldname": "last_test_at",
+			"fieldtype": "Datetime",
+			"label": "Last test at",
+			"read_only": 1,
+			"permlevel": 1
+		},
+		{
+			"fieldname": "last_test_error_kind",
+			"fieldtype": "Data",
+			"label": "Last test error kind",
+			"read_only": 1,
+			"permlevel": 1
+		},
+		{
+			"fieldname": "embedding_dimension",
+			"fieldtype": "Int",
+			"label": "Embedding dimension",
+			"read_only": 1,
+			"default": "0",
+			"permlevel": 1
+		}
+	],
+	"index_web_pages_for_search": 0,
+	"issingle": 0,
+	"istable": 0,
+	"links": [],
+	"modified": "2026-12-18 12:00:00.000000",
+	"modified_by": "Administrator",
+	"module": "Compass AI",
+	"name": "Compass Provider",
+	"owner": "Administrator",
+	"permissions": [
+		{
+			"role": "Compass Admin",
+			"permlevel": 0,
+			"read": 1,
+			"write": 1,
+			"create": 1,
+			"delete": 1
+		},
+		{
+			"role": "Compass Admin",
+			"permlevel": 1,
+			"read": 1,
+			"write": 0
+		}
+	],
+	"sort_field": "modified",
+	"sort_order": "DESC",
+	"states": [],
+	"track_changes": 1
+}

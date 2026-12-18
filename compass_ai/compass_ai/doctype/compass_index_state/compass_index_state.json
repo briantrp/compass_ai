@@ -1,0 +1,88 @@
+{
+	"actions": [],
+	"allow_import": 0,
+	"allow_rename": 0,
+	"autoname": "format:{app}|{document_type}",
+	"creation": "2026-12-18 12:00:00.000000",
+	"doctype": "DocType",
+	"editable_grid": 0,
+	"engine": "InnoDB",
+	"field_order": [
+		"app",
+		"document_type",
+		"last_synced_at",
+		"pending",
+		"failed",
+		"last_error_kind"
+	],
+	"fields": [
+		{
+			"fieldname": "app",
+			"fieldtype": "Data",
+			"label": "App",
+			"length": 140,
+			"reqd": 1,
+			"read_only": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "document_type",
+			"fieldtype": "Data",
+			"label": "DocType",
+			"length": 140,
+			"reqd": 1,
+			"read_only": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "last_synced_at",
+			"fieldtype": "Datetime",
+			"label": "Last synced at",
+			"read_only": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "pending",
+			"fieldtype": "Int",
+			"label": "Pending",
+			"default": "0",
+			"read_only": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "failed",
+			"fieldtype": "Int",
+			"label": "Failed",
+			"default": "0",
+			"read_only": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "last_error_kind",
+			"fieldtype": "Data",
+			"label": "Last error kind",
+			"length": 40,
+			"read_only": 1
+		}
+	],
+	"index_web_pages_for_search": 0,
+	"issingle": 0,
+	"istable": 0,
+	"links": [],
+	"modified": "2026-12-18 12:00:00.000000",
+	"modified_by": "Administrator",
+	"module": "Compass AI",
+	"name": "Compass Index State",
+	"owner": "Administrator",
+	"permissions": [
+		{
+			"role": "Compass Admin",
+			"permlevel": 0,
+			"read": 1
+		}
+	],
+	"sort_field": "modified",
+	"sort_order": "DESC",
+	"states": [],
+	"track_changes": 0
+}
