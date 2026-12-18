@@ -1,0 +1,103 @@
+/* Maps the shadcn-vue token names to the Compass tokens (styles/tokens.css, the only place with colour literals). */
+@theme inline {
+	--font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+	--font-heading: "Onest Variable", ui-sans-serif, system-ui, sans-serif;
+	--color-background: var(--cp-bg);
+	--color-foreground: var(--cp-text);
+	--color-card: var(--cp-bg);
+	--color-card-foreground: var(--cp-text);
+	--color-popover: var(--cp-bg);
+	--color-popover-foreground: var(--cp-text);
+	--color-primary: var(--cp-accent);
+	--color-primary-foreground: var(--cp-on-accent);
+	--color-secondary: var(--cp-tint);
+	--color-secondary-foreground: var(--cp-text-strong);
+	--color-muted: var(--cp-canvas);
+	--color-muted-foreground: var(--cp-subtle);
+	--color-accent: var(--cp-hover);
+	--color-accent-foreground: var(--cp-text-strong);
+	--color-destructive: var(--cp-danger);
+	--color-success: var(--cp-success);
+	--color-border: var(--cp-line);
+	--color-input: var(--cp-line);
+	--color-ring: var(--cp-sky);
+	--color-sidebar: var(--cp-canvas);
+	--color-sidebar-foreground: var(--cp-text);
+	--color-sidebar-primary: var(--cp-accent);
+	--color-sidebar-primary-foreground: var(--cp-on-accent);
+	--color-sidebar-accent: var(--cp-hover);
+	--color-sidebar-accent-foreground: var(--cp-text-strong);
+	--color-sidebar-border: var(--cp-line);
+	--color-sidebar-ring: var(--cp-sky);
+	/* the Compass names stay usable in shared components (brand, kai) */
+	--color-cp-bg: var(--cp-bg);
+	--color-cp-bg-deep: var(--cp-bg-deep);
+	--color-cp-accent: var(--cp-accent);
+	--color-cp-teal: var(--cp-teal);
+	--color-cp-blue: var(--cp-blue);
+	--color-cp-sky: var(--cp-sky);
+	--color-cp-text: var(--cp-text);
+	--color-cp-text-strong: var(--cp-text-strong);
+	--color-cp-on-accent: var(--cp-on-accent);
+	--color-cp-secondary-bg: var(--cp-secondary-bg);
+	--color-cp-secondary-text: var(--cp-secondary-text);
+	--color-cp-canvas: var(--cp-canvas);
+	--color-cp-tint: var(--cp-tint);
+	--color-cp-success: var(--cp-success);
+	--color-cp-danger: var(--cp-danger);
+	--color-cp-tint-line: var(--cp-tint-line);
+	--color-cp-accent-hover: var(--cp-accent-hover);
+	--color-cp-line: var(--cp-line);
+	--color-cp-hover: var(--cp-hover);
+	--color-cp-subtle: var(--cp-subtle);
+	--color-cp-success-on-dark: var(--cp-success-on-dark);
+	--radius-sm: calc(var(--radius) * 0.6);
+	--radius-md: calc(var(--radius) * 0.8);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) * 1.4);
+	--radius-2xl: calc(var(--radius) * 1.8);
+	--radius-3xl: calc(var(--radius) * 2.2);
+	--radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root,
+:host {
+	--radius: 0.75rem;
+}
+
+/* AI Elements "Shimmer": a moving band over the text while something runs. Plain CSS, no animation library. */
+.cp-shimmer {
+	--cp-shimmer-spread: 3rem;
+	display: inline-block;
+	background-image:
+		linear-gradient(
+			90deg,
+			transparent calc(50% - var(--cp-shimmer-spread)),
+			var(--cp-text-strong),
+			transparent calc(50% + var(--cp-shimmer-spread))
+		),
+		linear-gradient(var(--cp-subtle), var(--cp-subtle));
+	background-size: 250% 100%, auto;
+	background-repeat: no-repeat;
+	background-clip: text;
+	-webkit-background-clip: text;
+	color: transparent;
+	animation: cp-shimmer 2s linear infinite;
+}
+
+@keyframes cp-shimmer {
+	from {
+		background-position: 100% center, 0 0;
+	}
+	to {
+		background-position: 0% center, 0 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.cp-shimmer {
+		animation: none;
+		background-image: none;
+		color: var(--cp-subtle);
+	}
+}

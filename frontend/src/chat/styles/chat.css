@@ -1,0 +1,44 @@
+/* Tailwind 4 pipeline for the chat page (@tailwindcss/vite). The settings pages use Tailwind 3, see main.ts. */
+@import "tailwindcss4" source(none);
+@import "tw-animate-css";
+@import "./theme.css";
+@import "../../styles/tokens.css";
+@import "../../styles/shared.css";
+
+@source "../";
+@source "../../components/kai";
+@source "../../components/ai-elements";
+@source "../../components/brand";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@layer base {
+	* {
+		@apply border-border outline-ring/50;
+	}
+
+	html,
+	body,
+	#app {
+		height: 100%;
+	}
+
+	body {
+		@apply bg-sidebar font-sans text-foreground antialiased;
+	}
+
+	h1,
+	h2,
+	h3 {
+		@apply font-heading tracking-tight text-foreground;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation: none !important;
+		transition: none !important;
+	}
+}
