@@ -1,0 +1,14 @@
+.kai .kai-body,.kai .kai-eyes,.kai .kai-mouth{transform-box:fill-box;transform-origin:50% 50%}
+.kai .kai-body{transform-origin:50% 100%;animation:kai-breathe 4.6s ease-in-out infinite;animation-delay:var(--kai-d)}
+.kai .kai-eyes{animation:kai-blink 5.2s linear infinite;animation-delay:var(--kai-d)}
+.kai-thinking .kai-body{animation:kai-sway 2.8s ease-in-out infinite}
+.kai-thinking .kai-look{animation:kai-look 2.8s ease-in-out infinite}
+.kai-speaking .kai-body{animation:kai-talk .52s ease-in-out infinite}
+.kai-speaking .kai-mouth{animation:kai-mouth .26s ease-in-out infinite alternate}
+@keyframes kai-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.025,.975)}}
+@keyframes kai-blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+@keyframes kai-sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes kai-look{0%,100%{transform:translate(-3px,0)}50%{transform:translate(3px,0)}}
+@keyframes kai-talk{0%,100%{transform:scale(1)}50%{transform:scale(1.04,.95)}}
+@keyframes kai-mouth{from{transform:scaleY(.35)}to{transform:scaleY(1.25)}}
+@media (prefers-reduced-motion:reduce){.kai *{animation:none!important}}
