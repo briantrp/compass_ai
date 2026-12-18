@@ -1,0 +1,26 @@
+<!--
+  Adapted from AI Elements Vue (https://github.com/vuepont/ai-elements-vue), Apache License 2.0,
+  Copyright 2025 cwandev. Changed by Compass: see THIRD-PARTY-NOTICES.md.
+-->
+<script setup lang="ts">
+import type { HTMLAttributes } from 'vue'
+import { cn } from '@/lib/utils'
+
+interface Props {
+  provider: string
+  class?: HTMLAttributes['class']
+}
+
+const props = defineProps<Props>()
+</script>
+
+<template>
+  <img
+    v-bind="$attrs"
+    :alt="`${props.provider} logo`"
+    :class="cn('size-3 dark:invert', props.class)"
+    height="12"
+    :src="`https://models.dev/logos/${props.provider}.svg`"
+    width="12"
+  >
+</template>
