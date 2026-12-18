@@ -118,6 +118,10 @@ Planned, not built, no dates. Scope is not fixed.
 
 AGPL-3.0 is intended. The decision is not final and the license file will be added before the first release. Until then the app is marked unlicensed.
 
+## Maintainer
+
+Brian Trepto ([@briantrp](https://github.com/briantrp)), initiator and maintainer.
+
 ## Third-party code
 
 The UI uses shadcn-vue (MIT) and AI Elements Vue (Apache-2.0). Copyright notices and changes are in `THIRD-PARTY-NOTICES.md`.
