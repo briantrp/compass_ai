@@ -22,8 +22,13 @@ def get_context(context) -> None:
 	context.assets = frontend_assets.entry_assets(manifest, entry) if manifest else None
 	context.payload = {"transport": build_transport(), "boot": build_boot_payload()}
 	context.messages = get_messages_for_boot()
-	is_settings = entry == frontend_assets.MAIN_ENTRY
-	context.title = (_("Settings") if is_settings else _("Chat")) + " · " + _("Compass")
+	context.title = page_title(frappe.request.path, entry) + " · " + _("Compass")
+
+
+def page_title(path: str, entry: str) -> str:
+	if path.startswith(frontend_assets.AGENTS_PATH_PREFIX):
+		return _("Agents")
+	return _("Settings") if entry == frontend_assets.MAIN_ENTRY else _("Chat")
 
 
 def build_boot_payload() -> dict | None:

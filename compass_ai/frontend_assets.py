@@ -82,9 +82,10 @@ def entry_assets(manifest: dict[str, Any], entry: str) -> EntryAssets | None:
 
 
 def page_entry(path: str) -> str:
-	"""The Vite entry for a /compass page: settings and skills have their own bundle, everything else is chat."""
-	if path == SETTINGS_PATH_PREFIX or path.startswith(SETTINGS_PATH_PREFIX + "/"):
-		return MAIN_ENTRY
+	"""The Vite entry for a /compass page: settings, skills and agents share a bundle, the rest is chat."""
+	for prefix in (SETTINGS_PATH_PREFIX, AGENTS_PATH_PREFIX):
+		if path == prefix or path.startswith(prefix + "/"):
+			return MAIN_ENTRY
 	return CHAT_ENTRY
 
 
@@ -100,6 +101,7 @@ CHAT_ENTRY: Final = "src/chat/main.ts"
 BUBBLE_ENTRY: Final = "src/bubble.ts"
 # the settings pages are built with Tailwind 3 and Frappe UI, the chat page with Tailwind 4 (two CSS pipelines)
 SETTINGS_PATH_PREFIX: Final = "/compass/settings"
+AGENTS_PATH_PREFIX: Final = "/compass/agents"
 
 FONTS_ENTRY: Final = "src/styles/fonts.css"
 

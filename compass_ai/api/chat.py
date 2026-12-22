@@ -132,7 +132,7 @@ def send_message(
 	turn = service.start_turn(
 		user, text, conversation=conv, context_doctype=dt, context_name=name, page_context=page
 	)
-	return {
+	result = {
 		"conversation": turn.conversation,
 		"user_message": turn.user_message,
 		"assistant_message": turn.assistant_message,
@@ -141,6 +141,9 @@ def send_message(
 		"context_status": status,
 		"context": {"doctype": page[0], "name": page[1]} if page else None,
 	}
+	if turn.redacted:
+		result["redacted"] = list(turn.redacted)  # kinds only, so a client can say so
+	return result
 
 
 @frappe.whitelist(methods=["POST"])

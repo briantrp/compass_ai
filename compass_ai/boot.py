@@ -8,9 +8,10 @@ from urllib.parse import urlparse
 
 import frappe
 
-from compass_ai import frontend_assets, providers, usage
+from compass_ai import app_access, frontend_assets, providers, usage
 from compass_ai.api.guards import MAX_MESSAGE_CHARS
 from compass_ai.constants import ROLE_ADMIN, ROLE_AGENT_BUILDER, ROLE_USER
+from compass_ai.tools import registry
 from compass_ai.types import BootData
 
 # What leaves the site towards the provider; codes only, the UI translates them
@@ -64,6 +65,7 @@ def build_boot(user: str, *, with_limit: bool = True) -> BootData:
 		summary_blocked_doctypes=_summary_blocked(settings),
 		limit=usage.daily_limit(user) if with_limit and access["user"] else None,
 		chat_providers=_chat_providers(provider),
+		writes_enabled=registry.writes_enabled(),
 	)
 
 
@@ -76,7 +78,7 @@ def desk_boot(user: str, *, include_limit: bool = False) -> dict[str, Any]:
 	assets = frontend_assets.desk_assets(frontend_assets.read_manifest(frontend_assets.manifest_path()))
 	if assets is None:
 		return off
-	return {**asdict(data), "assets": asdict(assets)}
+	return {**asdict(data), "assets": asdict(assets), "records": app_access.records_by_module()}
 
 
 def boot_session(bootinfo: frappe._dict) -> None:

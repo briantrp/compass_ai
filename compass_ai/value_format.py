@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import Final
 
 import frappe
-from frappe.model.meta import get_field_currency, get_field_precision
+from frappe.model.meta import get_field_precision
 from frappe.utils import flt, fmt_money
 from frappe.utils.formatters import format_value
 
@@ -32,10 +32,48 @@ def currency_dependency(f: FieldMeta) -> str | None:
 	"""Field of the same record that holds the currency, so a query can select it as well."""
 	if f.fieldtype not in ("Currency", "Float") or not f.options:
 		return None
-	if ":" not in f.options:
-		return f.options
-	parts = f.options.split(":")
+	return currency_source(f.options)
+
+
+def currency_source(options: str) -> str | None:
+	"""Field named by the options `currency` or `Company:company:default_currency`."""
+	if ":" not in options:
+		return options
+	parts = options.split(":")
 	return parts[1] if len(parts) == 3 else None
+
+
+def own_currency(options: str, doc) -> str | None:
+	"""Currency from the fields of this one record. Frappe's `get_field_currency` is not used: it reads
+	an empty currency of a child row from the parent in the database, and remembers it for the whole
+	request, so a blocked currency would still show as a symbol."""
+	source = currency_source(options)
+	value = doc.get(source) if source else None
+	if value and ":" in options:
+		target, _source, field = options.split(":")
+		value = frappe.get_cached_value(target, value, field)
+	return str(value) if value else None
+
+
+def _parent_currency(options: str, doc, readable: frozenset[str]) -> str | None:
+	"""For a child row without a currency of its own. The parent in memory has lost its blocked and
+	unreadable values; the database has not, so there the field must be readable."""
+	if ":" in options or not doc.get("parenttype"):
+		return None
+	parent = getattr(doc, "parent_doc", None)
+	if parent is not None:
+		return parent.get(options) or None
+	if options not in readable or not doc.get("parent"):
+		return None
+	if not frappe.get_meta(doc.parenttype).has_field(options):
+		return None
+	return frappe.db.get_value(doc.parenttype, doc.parent, options) or None
+
+
+def amount_text(raw: object, df: frappe._dict, currency: str | None) -> str:
+	"""As `format_value` shows an amount, but with the given currency only: none means no symbol,
+	because a number without symbol beats the wrong symbol."""
+	return fmt_money(raw, precision=get_field_precision(df, currency=currency), currency=currency)
 
 
 def currency_fallback_fields(f: FieldMeta) -> tuple[str, ...]:
@@ -63,13 +101,12 @@ def _fallback_currency(doc, readable: frozenset[str]) -> str | None:
 	return None
 
 
-def _money(raw: object, df: frappe._dict, doc, readable: frozenset[str]) -> str:
-	currency = get_field_currency(df, doc)
-	if currency or not df.options:
-		return format_value(raw, df, doc)
-	fallback = _fallback_currency(doc, readable)
-	# no usable currency: a number without symbol beats the wrong symbol
-	return fmt_money(raw, precision=get_field_precision(df), currency=fallback)
+def _amount(raw: object, df: frappe._dict, doc, readable: frozenset[str]) -> str:
+	"""A Currency or Float field whose options name a currency."""
+	currency = own_currency(df.options, doc) or _parent_currency(df.options, doc, readable)
+	if not currency and df.fieldtype == "Currency":
+		currency = _fallback_currency(doc, readable)
+	return amount_text(raw, df, currency)
 
 
 def format_for_model(raw: object, f: FieldMeta, doc, readable: frozenset[str] = frozenset()) -> str:
@@ -78,7 +115,8 @@ def format_for_model(raw: object, f: FieldMeta, doc, readable: frozenset[str] = 
 	if raw is None or raw == "":
 		return ""
 	df = _df(f)
-	text = _money(raw, df, doc, readable) if f.fieldtype == "Currency" else format_value(raw, df, doc)
+	has_currency = f.fieldtype in ("Currency", "Float") and f.options
+	text = _amount(raw, df, doc, readable) if has_currency else format_value(raw, df, doc)
 	return str(text or "")[:FIELD_VALUE_MAX_CHARS]
 
 

@@ -63,8 +63,10 @@ class CompassSettings(Document):
 	def _check_limits(self) -> None:
 		if (self.retention_days or 0) < 1:
 			frappe.throw(_("Retention must be at least 1 day."))
-		if (self.daily_token_limit or 0) < 1:
-			frappe.throw(_("The daily token limit must be at least 1."))
+		if (self.audit_retention_days or 0) < 1:
+			frappe.throw(_("Audit log retention must be at least 1 day."))
+		if (self.daily_token_limit or 0) < 0:  # 0 means unlimited, see usage.check_budget
+			frappe.throw(_("The daily token limit cannot be negative. 0 means no limit."))
 
 	def _check_provider_slots(self) -> None:
 		for slot, fieldname in (("chat", "chat_provider"), ("embedding", "embedding_provider")):

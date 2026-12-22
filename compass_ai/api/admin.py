@@ -7,7 +7,7 @@ from dataclasses import asdict
 import frappe
 from frappe.rate_limiter import rate_limit
 
-from compass_ai import admin_service, ops
+from compass_ai import admin_service, audit_store, ops
 from compass_ai.api.guards import require_role, require_session
 from compass_ai.tools.listing import list_items
 
@@ -58,3 +58,19 @@ def list_tools_skills() -> dict:
 	require_session()
 	require_role("Compass Admin")
 	return {"items": list_items()}
+
+
+@frappe.whitelist(methods=["GET"])
+def list_audit_events(
+	action: str = "",
+	user: str = "",
+	entity: str = "",
+	from_date: str = "",
+	to_date: str = "",
+	start: int = 0,
+	page_length: int = 50,
+) -> dict:
+	require_session()
+	require_role("Compass Admin")
+	query = audit_store.AuditQuery(action, user, entity, from_date, to_date)
+	return audit_store.list_events(query, start, page_length)

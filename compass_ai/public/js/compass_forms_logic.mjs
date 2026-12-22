@@ -6,13 +6,24 @@ const SERVER_CODES = ["ai_off", "not_enabled", "limit_reached"];
 
 export const INITIAL_STATE = Object.freeze({ phase: "idle", text: "", errorKind: "", steps: [] });
 
-export function showSummaryButton(boot, doctype, isNew) {
+// Same rule as app_access.py: the app of the module decides, a custom DocType in a module that no app
+// ships follows the Frappe switch, anything unknown is off.
+export function recordsAllowed(records, meta) {
+	const module = String(meta?.module ?? "").replace(/[ -]/g, "_").toLowerCase(); // as frappe.scrub
+	const modules = records?.modules ?? {};
+	if (Object.hasOwn(modules, module)) return modules[module] === true;
+	return !!meta?.custom && records?.custom === true;
+}
+
+export function showSummaryButton(boot, doctype, isNew, meta) {
 	return (
 		boot?.can_chat === true &&
 		boot.ai_state === "active" &&
 		Array.isArray(boot.summary_blocked_doctypes) &&
 		!boot.summary_blocked_doctypes.includes(doctype) &&
 		!String(doctype).startsWith("Compass ") &&
+		!meta?.issingle &&
+		recordsAllowed(boot.records, meta) &&
 		!isNew
 	);
 }

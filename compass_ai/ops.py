@@ -72,6 +72,55 @@ def _clean(row: dict) -> dict:
 	return out
 
 
+def error_totals(rows: list[dict], key: str, today: str) -> dict[str, dict[str, int]]:
+	"""Daily rows of `_grouped` folded into one entry per provider or tool."""
+	totals: dict[str, dict[str, int]] = {}
+	for row in rows:
+		if not row[key]:
+			continue
+		entry = totals.setdefault(row[key], {"errors_today": 0, "errors_period": 0})
+		entry["errors_period"] += cint(row["errors"])
+		if str(row["date"]) == today:
+			entry["errors_today"] += cint(row["errors"])
+	return totals
+
+
+def last_test(row: dict) -> bool | None:
+	"""None: not tested since the last change of the provider, which is not a failed test."""
+	if row["last_test_ok"]:
+		return True
+	return False if row["last_test_at"] else None
+
+
+def provider_rows(configured: list[dict], totals: dict[str, dict[str, int]]) -> list[dict]:
+	"""Every configured provider, then deleted ones that still have usage in the period (kind is empty)."""
+	none = {"errors_today": 0, "errors_period": 0}
+	rows = [
+		{
+			"provider": p["name"],
+			"kind": p["kind"],
+			"last_test_ok": last_test(p),
+			**totals.get(p["name"], none),
+		}
+		for p in configured
+	]
+	known = {p["name"] for p in configured}
+	rows += [
+		{"provider": name, "kind": "", "last_test_ok": None, **totals[name]}
+		for name in sorted(totals.keys() - known)
+	]
+	return rows
+
+
+def _configured_providers() -> list[dict]:
+	return frappe.get_list(
+		"Compass Provider",
+		fields=["name", "kind", "last_test_ok", "last_test_at"],
+		order_by="name",
+		limit_page_length=0,
+	)
+
+
 def _index_page(start: int, page_length: int) -> tuple[list[dict], bool]:
 	rows = frappe.get_list(
 		"Compass Index State",
@@ -99,12 +148,15 @@ def overview(days: int, start: int, page_length: int) -> dict[str, object]:
 	days = clamp(days, 1, MAX_DAYS)
 	start = max(int(start or 0), 0)
 	page_length = clamp(page_length, 1, MAX_PAGE)
-	since = str(add_days(nowdate(), -(days - 1)))
+	today = nowdate()
+	since = str(add_days(today, -(days - 1)))
+	provider_errors = error_totals(_grouped(since, ["date", "provider"], False), "provider", today)
+	tool_errors = error_totals(_grouped(since, ["date", "tool"], True), "tool", today)
 	index, has_more = _index_page(start, page_length)
 	return {
 		"usage": [_clean(r) for r in _grouped(since, ["date"], False)],
-		"providers": [_clean(r) for r in _grouped(since, ["date", "provider"], False) if r["provider"]],
-		"tools": [_clean(r) for r in _grouped(since, ["date", "tool"], True)],
+		"providers": provider_rows(_configured_providers(), provider_errors),
+		"tools": [{"tool": tool, **errors} for tool, errors in sorted(tool_errors.items())],
 		"index": index,
 		"index_has_more": has_more,
 		"rag_state": frappe.db.get_single_value(SETTINGS, "rag_state") or "",

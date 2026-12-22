@@ -180,7 +180,8 @@ frappe.ui.form.on("*", {
 	refresh(frm) {
 		ensureListening();
 		const boot = frappe.boot.compass;
-		if (logic.showSummaryButton(boot, frm.doctype, frm.is_new())) {
+		const summary = logic.showSummaryButton(boot, frm.doctype, frm.is_new(), frm.meta);
+		if (summary) {
 			frm.add_custom_button(__("Summarise"), () => startSummary(frm), GROUP);
 		}
 		if (logic.showAskButton(boot, frm.is_new()) && window.compassLauncher) {
@@ -190,7 +191,7 @@ frappe.ui.form.on("*", {
 				GROUP,
 			);
 		}
-		if (logic.showSummaryButton(boot, frm.doctype, frm.is_new())) {
+		if (summary) {
 			frm.add_custom_button(__("Suggest next steps"), () => startNextSteps(frm), GROUP);
 		}
 		decorateGroup(frm);

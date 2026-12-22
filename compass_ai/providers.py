@@ -7,6 +7,7 @@ from urllib.parse import urlparse
 import frappe
 
 from compass_ai.exceptions import AIOff
+from compass_ai.redaction_options import current_options
 from compass_ai.types import AIState, ProviderConfig, RagState, Slot
 
 _DEFAULT_PORTS = {"http": 80, "https": 443}
@@ -78,6 +79,7 @@ def client(slot: Slot) -> ProviderConfig:
 		allow_private=bool(doc.allow_private_address),
 		approved_address=doc.approved_address or None,
 		dimension=doc.embedding_dimension or None,
+		redaction=current_options(),
 	)
 
 

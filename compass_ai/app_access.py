@@ -41,6 +41,19 @@ def records_apps() -> frozenset[str]:
 	return frozenset(row.app for row in settings.get("apps") or [] if row.records_enabled)
 
 
+def records_by_module() -> dict[str, object]:
+	"""The same rule for the Desk, which knows the module of a DocType but not the switches.
+
+	`modules` is keyed by the scrubbed module name. `custom` is the answer for a custom DocType whose
+	module belongs to no app. For showing a button only: the server checks every request again.
+	"""
+	enabled = records_apps()
+	return {
+		"modules": {module: decide(app, enabled) for module, app in frappe.local.module_app.items()},
+		"custom": decide(FALLBACK_APP, enabled),
+	}
+
+
 def app_records_allowed(doctype: str) -> bool:
 	return decide(app_of_doctype(doctype), records_apps())
 

@@ -11,6 +11,7 @@ from compass_ai.compass_ai.doctype.compass_settings.compass_settings import (
 	summary_doctype_problem,
 )
 from compass_ai.install import ensure_settings
+from compass_ai.usage import daily_limit
 
 
 class TestSettingsPureFunctions(UnitTestCase):
@@ -62,10 +63,24 @@ class TestCompassSettings(IntegrationTestCase):
 		doc.retention_days = 0
 		self.assertRaises(frappe.ValidationError, doc.save)
 
-	def test_save_token_limit_below_one_raises(self) -> None:
+	def test_save_negative_token_limit_raises(self) -> None:
+		doc = self._doc()
+		doc.daily_token_limit = -1
+		self.assertRaises(frappe.ValidationError, doc.save)
+
+	def test_save_token_limit_zero_means_unlimited(self) -> None:
 		doc = self._doc()
 		doc.daily_token_limit = 0
-		self.assertRaises(frappe.ValidationError, doc.save)
+		doc.save()
+		self.assertEqual(self._doc().daily_token_limit, 0)
+		self.assertIsNone(daily_limit("Administrator"))
+
+	def test_write_actions_off_after_install_and_saved(self) -> None:
+		doc = self._doc()
+		self.assertFalse(doc.write_actions_enabled)
+		doc.write_actions_enabled = 1
+		doc.save()
+		self.assertEqual(self._doc().write_actions_enabled, 1)
 
 	def test_save_duplicate_app_raises(self) -> None:
 		doc = self._doc()

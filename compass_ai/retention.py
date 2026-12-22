@@ -23,6 +23,7 @@ STOP_KEY_TTL_S = 300
 
 CONVERSATION = "Compass Conversation"
 MESSAGE = "Compass Message"
+ACTION = "Compass Action"
 
 
 def run() -> int:
@@ -42,6 +43,8 @@ def run() -> int:
 		# Job: release the row locks per batch; an abort loses at most one batch, the next run continues.
 		frappe.db.commit()  # nosemgrep
 		deleted += len(names)
+	# proposals of agent runs belong to no conversation; open ones expire first
+	frappe.db.delete(ACTION, {"creation": ("<", cutoff), "status": ("!=", "pending")})
 	frappe.db.delete("Compass Usage Day", {"date": ("<", add_days(nowdate(), -USAGE_RETENTION_DAYS))})
 	frappe.db.commit()  # nosemgrep
 	frappe.logger("compass_ai").info("retention deleted=%s", deleted)
@@ -74,6 +77,7 @@ def _delete_conversations(names: Sequence[str]) -> None:
 	"""Messages first, then conversations: an abort never leaves orphaned messages."""
 	if not names:
 		return
+	frappe.db.delete(ACTION, {"conversation": ("in", list(names))})
 	frappe.db.delete(MESSAGE, {"conversation": ("in", list(names))})
 	frappe.db.delete(CONVERSATION, {"name": ("in", list(names))})
 
@@ -94,6 +98,7 @@ def delete_user_data(doc: Document, method: str | None = None) -> None:
 			# A live worker stops at the next check instead of writing into deleted rows (design 5.9).
 			frappe.cache.set_value(f"compass:stop:{message}", 1, expires_in_sec=STOP_KEY_TTL_S)
 		_delete_conversations(chunk)
+	frappe.db.delete(ACTION, {"owner": doc.name})  # proposals of agent runs
 	# Sum rows (user = '') stay: they hold no personal data.
 	frappe.db.delete("Compass Usage Day", {"user": doc.name})
 

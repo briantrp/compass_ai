@@ -20,4 +20,5 @@ class CompassConversation(Document):
 		)
 		for name in running:
 			frappe.cache.set_value(STOP_KEY.format(name=name), 1, expires_in_sec=STOP_TTL_SECONDS)
+		frappe.db.delete("Compass Action", {"conversation": self.name})
 		frappe.db.delete("Compass Message", {"conversation": self.name})

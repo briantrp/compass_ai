@@ -2,13 +2,21 @@ from __future__ import annotations
 
 import frappe
 
-from compass_ai.constants import DEFAULT_DAILY_TOKEN_LIMIT, DEFAULT_RETENTION_DAYS, ROLES
+from compass_ai.constants import (
+	DEFAULT_AUDIT_RETENTION_DAYS,
+	DEFAULT_DAILY_TOKEN_LIMIT,
+	DEFAULT_RETENTION_DAYS,
+	ROLES,
+)
 
 DEFAULT_SETTINGS = {
 	"enabled": 0,
 	"retention_days": DEFAULT_RETENTION_DAYS,
+	"audit_retention_days": DEFAULT_AUDIT_RETENTION_DAYS,
 	"daily_token_limit": DEFAULT_DAILY_TOKEN_LIMIT,
 	"rag_state": "off",
+	"redact_payment_cards": 1,
+	"redact_ibans": 1,
 }
 
 
