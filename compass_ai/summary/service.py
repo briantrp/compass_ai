@@ -9,6 +9,8 @@ from dataclasses import dataclass
 from typing import Literal
 
 import frappe
+from frappe import _
+from frappe.realtime import get_user_room
 
 from compass_ai import field_access, providers, usage
 from compass_ai.app_access import app_records_allowed
@@ -26,10 +28,13 @@ from compass_ai.exceptions import (
 	ProviderBadResponse,
 	ProviderError,
 )
+from compass_ai.guardrails import redact
+from compass_ai.guardrails.stream import redact_events
 from compass_ai.llm.client import connect
 from compass_ai.llm.summary_prompt import summary_messages
+from compass_ai.redaction_options import current_options
 from compass_ai.summary.stream import SummaryStream
-from compass_ai.types import ChatOptions
+from compass_ai.types import ChatOptions, RedactionOptions
 
 # DECISIONS 1: the child row field is `document_type`, `doctype` is a Frappe standard attribute
 SUMMARY_ROW_FIELD = "document_type"
@@ -101,10 +106,19 @@ def flatten(snap) -> list[tuple[str, str]]:
 	return pairs
 
 
-def _read_stream(client, messages, options, stream: SummaryStream | None = None) -> tuple[str, int, int]:
+def with_redaction_note(text: str, found: set[str]) -> str:
+	"""Tells the reader that the model did not see everything. Kinds and values are not named."""
+	if not found:
+		return text
+	return f"{text}\n\n_{_('Some sensitive values were redacted before sending.')}_"
+
+
+def _read_stream(
+	client, messages, options, redaction: RedactionOptions, found: set[str], stream: SummaryStream | None
+) -> tuple[str, int, int]:
 	parts: list[str] = []
 	tin = tout = 0
-	for ev in client.chat_stream(messages, options):
+	for ev in redact_events(client.chat_stream(messages, options), redaction, found):
 		if ev.kind == "text":  # reasoning events are skipped here, they never reach the UI
 			parts.append(ev.text)
 			if stream:
@@ -127,17 +141,20 @@ def _summarise(doctype: str, name: str, user: str, request_id: str = "") -> str:
 	if data.state != "ok":
 		raise CompassError(data.state)
 	language = frappe.translate.get_user_lang(user)
-	messages = summary_messages(data.text, doctype, secrets.token_hex(4), language)
+	redaction = current_options()
+	cleaned = redact(data.text, redaction)
+	found = set(cleaned.kinds)
+	messages = summary_messages(cleaned.text, doctype, secrets.token_hex(4), language)
 	config = providers.client("chat")
 	client = connect(config)
 	options = ChatOptions(max_tokens=SUMMARY_MAX_TOKENS, temperature=0.2, tools=(), timeout_s=60)
 	stream = SummaryStream(user, request_id, doctype, name, lambda: may_read(doctype, name, user))
 	try:
-		text, tin, tout = _read_stream(client, messages, options, stream)
+		text, tin, tout = _read_stream(client, messages, options, redaction, found, stream)
 		if not text.strip():
 			# reasoning models can spend the whole token budget thinking: one more try is cheap
 			stream.reset()
-			text, tin2, tout2 = _read_stream(client, messages, options, stream)
+			text, tin2, tout2 = _read_stream(client, messages, options, redaction, found, stream)
 			tin, tout = tin + tin2, tout + tout2
 	except ProviderError:
 		usage.count_error(config.name)
@@ -150,7 +167,7 @@ def _summarise(doctype: str, name: str, user: str, request_id: str = "") -> str:
 	usage.record(user, config.name, tin, tout)  # also counts an empty answer
 	if not text.strip():
 		raise ProviderBadResponse("empty")
-	return text.strip()[:RESULT_MAX_CHARS]
+	return with_redaction_note(text.strip()[:RESULT_MAX_CHARS], found)
 
 
 def error_kind(exc: Exception) -> str:
@@ -203,7 +220,10 @@ def publish_result(
 			payload |= {"status": "done", "text": text}
 		else:
 			payload |= {"status": "error", "error_kind": error_kind}
-		frappe.publish_realtime(event=event, message=payload, user=user, after_commit=True)
+		# the room is explicit: with `user` alone a task id of the caller would win over the user
+		frappe.publish_realtime(
+			event=event, message=payload, room=get_user_room(user), user=user, after_commit=True
+		)
 	except Exception:
 		# never into the job: log the request id only
 		frappe.logger("compass_ai").error("summary publish failed request_id=%s", request_id)

@@ -39,7 +39,10 @@ def _collect(
 		return None
 	readable = names_of(fmetas)
 	shown = [f for f in wanted if f in readable]
+	# a reference is the pair of both fields: if one is blocked or not readable, there is none
 	extra = ["reference_type", "reference_name"] if doctype == "ToDo" else []
+	if not readable.issuperset(extra):
+		extra = []
 	fields = ["name", *shown, *([due] if due in readable and due not in shown else []), *extra]
 	rows = frappe.get_list(
 		doctype, fields=fields, filters=filters, limit=FETCH_MAX, order_by="modified desc", user=user

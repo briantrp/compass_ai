@@ -9,7 +9,8 @@ Which reports may run (decision, see docs/guides/tools.md):
   must not be able to trigger.
 - Prepared (background) reports: no, they do not answer in one request.
 The report right is checked as Frappe does it for the desk, and the per-app switch applies to the
-DocType the report is about. Columns on the admin's field block list are dropped."""
+DocType the report is about. A Query or Script report on a DocType with a blocked or restricted field
+does not run, and a column named like a blocked field of any other DocType is dropped."""
 
 from __future__ import annotations
 
@@ -40,6 +41,7 @@ from compass_ai.tools.records import (
 )
 from compass_ai.tools.schema import ToolArgError
 from compass_ai.types import HandlerReturn, ToolContext
+from compass_ai.value_format import amount_text, currency_source, own_currency
 
 CANDIDATES_MAX: Final = 300
 BUILDER: Final = "Report Builder"
@@ -59,12 +61,27 @@ def runnable(doc) -> bool:
 	return doc.report_type in STANDARD_TYPES and doc.is_standard == "Yes"
 
 
+def _restricted(doc, user: str) -> bool:
+	"""A query or script report can alias or compute from any column of its DocType, so dropping
+	columns by name is not enough there: with a blocked or restricted field on the DocType or one of
+	its child tables the report does not run at all."""
+	if doc.report_type == BUILDER:
+		return False
+	closed = {dt for dt, _fieldname in field_access.blocks(user)}
+	if not closed:
+		return False
+	tables = frappe.get_meta(doc.ref_doctype).get_table_fields()
+	return not closed.isdisjoint((doc.ref_doctype, *(df.options for df in tables)))
+
+
 def _usable(name: str, user: str) -> Any | None:
 	try:
 		doc = get_report_doc(name)
 	except (frappe.PermissionError, frappe.DoesNotExistError, frappe.ValidationError):
 		return None
 	if not doc.ref_doctype or not runnable(doc) or not app_records_allowed(doc.ref_doctype):
+		return None
+	if _restricted(doc, user):
 		return None
 	return doc
 
@@ -105,29 +122,39 @@ def _scalar_filters(raw: dict) -> dict:
 	return raw
 
 
-def _cell(value: object, col: dict, row: dict) -> object:
+def _cell(value: object, col: dict, row: dict, blocked: frozenset[str]) -> object:
 	if value is None:
 		return ""
-	if col.get("fieldtype") in NUMBER_TYPES:
-		df = frappe._dict(
-			fieldtype=col["fieldtype"], options=col.get("options"), precision=col.get("precision")
-		)
-		return format_value(value, df, frappe._dict(row))
-	return value
+	if col.get("fieldtype") not in NUMBER_TYPES:
+		return value
+	df = frappe._dict(fieldtype=col["fieldtype"], options=col.get("options"), precision=col.get("precision"))
+	if df.fieldtype in ("Currency", "Float") and df.options:
+		if currency_source(df.options) in blocked:
+			return amount_text(value, df, None)
+		if currency := own_currency(df.options, row):
+			return amount_text(value, df, currency)
+	# without the row: Frappe remembers a currency per document name, and report rows have none
+	return format_value(value, df)
 
 
-def _blocked(doctype: str) -> frozenset[str]:
-	return frozenset(fn for (dt, fn) in field_access.blocks() if dt == doctype)
+def _blocked(user: str) -> frozenset[str]:
+	"""A report column does not say which DocType it was joined from, so fields are matched by name."""
+	return frozenset(fn for (_dt, fn) in field_access.blocks(user))
 
 
-def _present(result: dict, doc, limit: int) -> HandlerReturn:
-	blocked = _blocked(doc.ref_doctype)
+def _column_blocked(fieldname: str, blocked: frozenset[str]) -> bool:
+	# a Custom Report names a joined column `fieldname-doctype` if the report already has the name
+	return fieldname in blocked or fieldname.split("-", 1)[0] in blocked
+
+
+def _present(result: dict, doc, limit: int, user: str) -> HandlerReturn:
+	blocked = _blocked(user)
 	columns = [
 		c
 		for c in result.get("columns") or []
 		if c.get("fieldname")
 		and not c.get("hidden")
-		and c["fieldname"] not in blocked
+		and not _column_blocked(c["fieldname"], blocked)
 		and c.get("fieldtype") not in SKIP_COLUMN_TYPES
 	][:REPORT_MAX_COLUMNS]
 	rows = [r for r in result.get("result") or [] if isinstance(r, dict)]
@@ -135,7 +162,7 @@ def _present(result: dict, doc, limit: int) -> HandlerReturn:
 	if result.get("add_total_row") and not result.get("skip_total_row") and len(rows) > 1:
 		total_row = rows.pop()
 	headers = [c.get("label") or c["fieldname"] for c in columns]
-	body = [[_cell(r.get(c["fieldname"]), c, r) for c in columns] for r in rows[:limit]]
+	body = [[_cell(r.get(c["fieldname"]), c, r, blocked) for c in columns] for r in rows[:limit]]
 	text, shown = texttable.render(headers, body, REPORT_CELL_MAX_CHARS, MAIN_BUDGET)
 	data: dict[str, Any] = {
 		"report": doc.get("custom_report") or doc.name,
@@ -150,7 +177,7 @@ def _present(result: dict, doc, limit: int) -> HandlerReturn:
 		raw_rows = [[rows[n].get(columns[i]["fieldname"]) for i in money] for n in range(shown)]
 		data["raw"], _ = texttable.render([headers[i] for i in money], raw_rows, 30, RAW_BUDGET)
 	if total_row is not None:
-		cells = [_cell(total_row.get(c["fieldname"]), c, total_row) for c in columns]
+		cells = [_cell(total_row.get(c["fieldname"]), c, total_row, blocked) for c in columns]
 		data["total_row"], _ = texttable.render(headers, [cells], REPORT_CELL_MAX_CHARS, MAIN_BUDGET)
 	return {"ok": True, "data": data}
 
@@ -209,6 +236,8 @@ def run_report(ctx: ToolContext, args: dict) -> HandlerReturn:
 	if not runnable(doc) or not doc.ref_doctype:
 		raise frappe.PermissionError
 	require_app_records(doc.ref_doctype)
+	if _restricted(doc, ctx.user):
+		raise frappe.PermissionError
 	filters = _scalar_filters(args.get("filters") or {})
 	limit = args.get("limit", REPORT_MAX_ROWS)
 	if doc.report_type == BUILDER:
@@ -217,4 +246,4 @@ def run_report(ctx: ToolContext, args: dict) -> HandlerReturn:
 		result = run(name, filters=filters, user=ctx.user, ignore_prepared_report=False)
 	except frappe.ValidationError:
 		return {"ok": False, "error_code": "report_failed"}
-	return _present(result, doc, limit)
+	return _present(result, doc, limit, ctx.user)

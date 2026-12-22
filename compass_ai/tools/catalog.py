@@ -11,6 +11,7 @@ from frappe import _
 from compass_ai import app_access
 from compass_ai.app_access import app_of_doctype, app_records_allowed, decide
 from compass_ai.constants import DESCRIBE_MAX_SELECT_VALUES, TOOL_RESULT_MAX_ROWS
+from compass_ai.field_access import readable_fields
 from compass_ai.tools import texttable
 from compass_ai.tools.records import BLOCKED_PREFIXES, open_doctype
 from compass_ai.types import HandlerReturn, ToolContext
@@ -21,6 +22,7 @@ EMPTY_NOTE: Final = (
 	"No readable DocType matches. It may not exist or may not be available to this user. "
 	"Try at most one other keyword, then tell the user you found nothing."
 )
+COLUMNS_MAX: Final = 12
 STATUS_FIELDS: Final = ("status", "workflow_state")
 
 
@@ -98,6 +100,18 @@ def _field_line(f, df) -> list[str]:
 	return [f.fieldname, f.label, f.fieldtype, options, "yes" if df.reqd else ""]
 
 
+def _columns(parent: str, table, user: str) -> str:
+	"""The required and listed columns of a child table, enough to propose rows."""
+	child = frappe.get_meta(table.options)
+	lines = []
+	for f in readable_fields(table.options, user, parenttype=parent):
+		df = child.get_field(f.fieldname)
+		if df.read_only or not (df.reqd or df.in_list_view):
+			continue
+		lines.append(f"{f.fieldname} ({f.fieldtype}{', required' if df.reqd else ''})")
+	return ", ".join(lines[:COLUMNS_MAX])
+
+
 def describe_doctype(ctx: ToolContext, args: dict) -> HandlerReturn:
 	doctype = args["doctype"]
 	meta, fmetas = open_doctype(doctype, ctx.user)
@@ -117,7 +131,12 @@ def describe_doctype(ctx: ToolContext, args: dict) -> HandlerReturn:
 		"status_field": status,
 		"submittable": bool(meta.is_submittable),
 		"child_tables": [
-			{"field": f.fieldname, "label": f.label, "doctype": f.options}
+			{
+				"field": f.fieldname,
+				"label": f.label,
+				"doctype": f.options,
+				"columns": _columns(doctype, f, ctx.user),
+			}
 			for f in fmetas
 			if f.fieldtype == "Table" and f.options
 		],

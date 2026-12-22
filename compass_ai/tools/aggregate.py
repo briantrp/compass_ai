@@ -14,6 +14,7 @@ from pypika import Field, Order
 from pypika.functions import Avg, Count, Max, Min, Sum
 from pypika.terms import CustomFunction
 
+from compass_ai import field_access
 from compass_ai.constants import AGGREGATE_MAX_GROUPS, FIELD_VALUE_MAX_CHARS
 from compass_ai.field_rules import LINK_MASK, FieldMeta, clean_value
 from compass_ai.tools import texttable
@@ -39,6 +40,9 @@ PERIOD_FORMATS: Final = {"day": "%Y-%m-%d", "week": "%x-W%v", "month": "%Y-%m", 
 DEFAULT_PERIOD: Final = "month"
 EMPTY_GROUP: Final = "(empty)"
 FORMAT = CustomFunction("DATE_FORMAT", ["value", "pattern"])
+
+# a reminder where the decision is taken: a grouped result is an evaluation, not a list of records
+CHART_HINT = "Evaluation: show these groups as a chart block, unless the user asked for a list."
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
@@ -167,6 +171,10 @@ def aggregate_records(ctx: ToolContext, args: dict) -> HandlerReturn:
 		plan = make_plan(args, fmetas)
 	except FieldNotAvailable as exc:
 		return field_error(exc)
+	# without its currency field an amount would be summed across currencies
+	if plan.function != "count" and plan.value and plan.value.fieldtype == "Currency":
+		if (doctype, currency_dependency(plan.value)) in field_access.blocks(ctx.user):
+			raise ToolArgError("field")
 	inner = frappe.get_list(
 		doctype, fields=_inner_fields(plan), filters=filters, user=ctx.user, order_by=None, run=False
 	)
@@ -196,4 +204,6 @@ def aggregate_records(ctx: ToolContext, args: dict) -> HandlerReturn:
 		"groups_shown": shown,
 		"has_more": len(rows) > limit or shown < len(table),
 	}
+	if plan.group and len(table) > 1:
+		data["display"] = CHART_HINT
 	return {"ok": True, "data": data}

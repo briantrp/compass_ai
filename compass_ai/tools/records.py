@@ -9,12 +9,12 @@ from typing import Any, Final
 
 import frappe
 from frappe.query_builder.functions import Count
-from frappe.utils.global_search import search as global_search
 
 from compass_ai import field_access
 from compass_ai.app_access import app_records_allowed, require_app_records
 from compass_ai.constants import FIELD_VALUE_MAX_CHARS, TOOL_RESULT_MAX_ROWS
 from compass_ai.field_rules import LINK_MASK, FieldMeta, clean_value
+from compass_ai.tools.keyword import keyword_names
 from compass_ai.tools.schema import ToolArgError
 from compass_ai.types import HandlerReturn, ToolContext
 from compass_ai.value_format import (
@@ -30,7 +30,6 @@ DEFAULT_LIMIT: Final = 10
 MAX_FILTERS: Final = 8
 MAX_FILTER_VALUES: Final = 20
 MAX_FILTER_STR: Final = 200
-KEYWORD_CANDIDATES: Final = 100
 MAX_DEFAULT_FIELDS: Final = 8
 STANDARD_FIELDS: Final = ("name", "creation", "modified")
 BLOCKED_PREFIXES: Final = ("Compass ", "Flow ")
@@ -115,12 +114,6 @@ def build_filters(raw: dict, readable: frozenset[str]) -> list[list]:
 	if not isinstance(raw, dict) or len(raw) > MAX_FILTERS:
 		raise ToolArgError("filters")
 	return [_filter(_known(name, readable), value) for name, value in raw.items()]
-
-
-def keyword_names(doctype: str, text: str) -> list[str]:
-	"""Names only. The global search content never leaves this function."""
-	rows = global_search(text=text.replace("&", " "), start=0, limit=KEYWORD_CANDIDATES, doctype=doctype)
-	return [str(r["name"]) for r in rows if r.get("name")]
 
 
 def pick_fields(requested: list[str] | None, meta, fmetas: tuple[FieldMeta, ...]) -> list[str]:
@@ -240,7 +233,8 @@ def search_records(ctx: ToolContext, args: dict) -> HandlerReturn:
 	except FieldNotAvailable as exc:
 		return field_error(exc)
 	if text := args.get("text"):
-		filters.append(["name", "in", keyword_names(doctype, text) or [""]])  # [""] matches nothing
+		found = keyword_names(doctype, text, ctx.user, readable)
+		filters.append(["name", "in", found or [""]])  # [""] matches nothing
 	# get_list drops unknown fields silently, so every name was checked above
 	rows = frappe.get_list(
 		doctype,

@@ -1,5 +1,6 @@
 """The one place where a model's tool call is checked and run (design 5.3).
-Order is the contract: known, on, read only, arguments, policy, call counter, handler, bounds."""
+Order is the contract: known, on, not denied, write switch, arguments, policy, call counter, handler,
+bounds. A tool that changes data is never run here: the call becomes a proposal a person approves."""
 
 from __future__ import annotations
 
@@ -13,9 +14,13 @@ from frappe import _
 
 from compass_ai.constants import CACHE_CATALOG, CACHE_CATALOG_TTL_S, MAX_TOOL_CALLS_PER_TURN
 from compass_ai.extensions import load_hook_tools, run_policies
+from compass_ai.guardrails import redact_data
+from compass_ai.redaction_options import current_options
+from compass_ai.restrictions import denied_tools
 from compass_ai.tools.bounds import bound_result
 from compass_ai.tools.builtin import BUILTIN_TOOLS
 from compass_ai.tools.schema import ToolArgError, parse_arguments
+from compass_ai.tools.write_tools import WRITE_TOOL_NAMES, WRITE_TOOLS
 from compass_ai.types import ToolContext, ToolResult, ToolSpec
 
 RAG_TOOL_NAME = "search_knowledge"
@@ -33,6 +38,10 @@ ERROR_TEXTS = {
 	"not_found_or_denied": "Not found or not permitted.",
 	"tool_failed": "The tool failed.",
 	"field_not_available": "A requested field is not available.",
+	"redacted_value": "The proposal holds a redaction placeholder. The user has to make this change themselves.",
+	"submitted": "This document is submitted or cancelled and cannot be changed.",
+	"would_not_save": "The document would not save, nothing was proposed. Required and empty: {field}. "
+	"Look the values up and call again, or ask the user.",
 	"report_failed": "The report did not run. It may need filters such as company, from_date and to_date.",
 }
 
@@ -53,7 +62,7 @@ def catalog() -> dict[str, ToolSpec]:
 	if cached:
 		return {d["name"]: ToolSpec(**d) for d in cached}
 	specs: dict[str, ToolSpec] = {}
-	for spec in (*BUILTIN_TOOLS, *load_hook_tools()):
+	for spec in (*BUILTIN_TOOLS, *WRITE_TOOLS, *load_hook_tools()):
 		if spec.name in specs:
 			frappe.logger("compass_ai").warning("duplicate tool name skipped: %s", spec.name)
 			continue
@@ -84,12 +93,28 @@ def is_enabled(spec: ToolSpec, rows: dict[str, bool] | None = None) -> bool:
 	return rows.get(spec.key, default_enabled(spec))
 
 
-def offered(rag_on: bool) -> tuple[ToolSpec, ...]:
+def is_supported(spec: ToolSpec) -> bool:
+	"""Read tools, and the write tools of Compass. Other apps cannot register tools that change data."""
+	return spec.read_only or (spec.origin == "compass" and spec.name in WRITE_TOOL_NAMES)
+
+
+def writes_enabled() -> bool:
+	"""The global switch for tools that change data, off after install."""
+	doc = frappe.get_cached_doc("Compass Settings")
+	return bool(doc.get("enabled") and doc.get("write_actions_enabled"))
+
+
+def offered(rag_on: bool, user: str = "") -> tuple[ToolSpec, ...]:
 	rows = overrides()
+	denied = denied_tools(user or frappe.session.user)
+	writes = writes_enabled()
 	return tuple(
 		s
 		for s in catalog().values()
-		if s.read_only and is_enabled(s, rows) and (rag_on or s.name != RAG_TOOL_NAME)
+		if s.name not in denied
+		and is_enabled(s, rows)
+		and (s.read_only or (writes and is_supported(s)))
+		and (rag_on or s.name != RAG_TOOL_NAME)
 	)
 
 
@@ -104,11 +129,11 @@ def tool_schemas(specs: Sequence[ToolSpec]) -> tuple[dict, ...]:
 
 
 def validate_overrides(rows: Iterable[tuple[str, bool]]) -> None:
-	"""A tool that changes data can never be switched on (only the registry knows read_only)."""
+	"""An unsupported tool can never be switched on (only the registry knows read_only)."""
 	by_key = {s.key: s for s in catalog().values()}
 	for key, enabled in rows:
 		spec = by_key.get(key)
-		if enabled and spec is not None and not spec.read_only:
+		if enabled and spec is not None and not is_supported(spec):
 			frappe.throw(_("Tool {0} changes data and cannot be switched on.").format(spec.name))
 
 
@@ -118,8 +143,10 @@ def call(name: str, raw_args: str, ctx: ToolContext) -> ToolResult:
 		return _err("unknown_tool")
 	if not is_enabled(spec):
 		return _err("tool_disabled")
-	if not spec.read_only:
-		return _err("unsupported")
+	if spec.name in denied_tools(ctx.user):
+		return _err("policy_denied")
+	if not spec.read_only and (refused := _refuse_write(spec, ctx)):
+		return refused
 	try:
 		args = parse_arguments(raw_args, spec.parameters)
 	except ToolArgError as exc:
@@ -128,7 +155,34 @@ def call(name: str, raw_args: str, ctx: ToolContext) -> ToolResult:
 		return _err("policy_denied")  # ask counts as deny in Phase 1
 	if ctx.sources.next_call() > MAX_TOOL_CALLS_PER_TURN:
 		return _err("tool_limit")
-	return bound_result(_run_handler(spec, ctx, args))
+	if not spec.read_only:
+		return _propose(spec, ctx, args)
+	result = _run_handler(spec, ctx, args)
+	# redact first: cutting could leave half a secret that no pattern recognises
+	return bound_result(dataclasses.replace(result, data=redact_data(result.data, current_options())))
+
+
+def _refuse_write(spec: ToolSpec, ctx: ToolContext) -> ToolResult | None:
+	if not is_supported(spec):
+		return _err("unsupported")
+	if not writes_enabled():
+		return _err("tool_disabled")
+	# without a chat or an agent run nobody would see the proposal (next steps of a document)
+	if not (ctx.conversation or ctx.agent_run):
+		return _err("unsupported")
+	return None
+
+
+def _propose(spec: ToolSpec, ctx: ToolContext, args: dict) -> ToolResult:
+	from compass_ai.actions import service  # the service checks tools through this module
+
+	if frappe.session.user != ctx.user:
+		return _err("not_found_or_denied")
+	try:
+		return service.propose(spec.name, args, ctx)
+	except Exception as exc:  # controllers of other apps run during the check
+		frappe.logger("compass_ai").warning("proposal failed: %s %s", spec.name, type(exc).__name__)
+		return _err("tool_failed")
 
 
 def _run_handler(spec: ToolSpec, ctx: ToolContext, args: dict) -> ToolResult:

@@ -3,17 +3,24 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 from collections.abc import Callable, Sequence
 
 import frappe
+from frappe.realtime import get_user_room
 
 from compass_ai.constants import STREAM_FLUSH_MS
+from compass_ai.guardrails import redact_data
 from compass_ai.types import SourceRef, StreamEvent, ToolCall, ToolResult
 
 ARGS_SUMMARY_MAX_CHARS = 160
 VALUE_MAX_CHARS = 40
-SECRET_WORDS = ("password", "token", "secret", "key")
+# whole words of the argument name: "api_key" and "apiKey" are secrets, "keyword" is not
+SECRET_WORDS = frozenset(
+	{"password", "passwords", "token", "tokens", "secret", "secrets", "key", "keys", "apikey"}
+)
+NAME_WORDS = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+")
 EVENT = "compass_chat"
 
 
@@ -26,9 +33,11 @@ def summarize_arguments(raw: str) -> str:
 	if not isinstance(data, dict):
 		return ""
 	parts = []
-	for name, value in data.items():
+	# redact before the values are cut, a cut secret would no longer be recognised
+	for name, value in redact_data(data).items():
 		name = str(name)
-		shown = "***" if any(w in name.lower() for w in SECRET_WORDS) else str(value)[:VALUE_MAX_CHARS]
+		words = {word.lower() for word in NAME_WORDS.findall(name)}
+		shown = "***" if words & SECRET_WORDS else str(value)[:VALUE_MAX_CHARS]
 		parts.append(f"{name}={shown}")
 	return ", ".join(parts)[:ARGS_SUMMARY_MAX_CHARS]
 
@@ -61,7 +70,14 @@ class StreamPublisher:
 		self._seq += 1
 		terminal = type_ in ("done", "stopped", "error")
 		# the end event goes out at commit so the saved message is readable when the UI reloads it
-		self._send(event=EVENT, message=payload, user=self.user, after_commit=terminal)
+		# the room is explicit: with `user` alone a task id of the caller would win over the user
+		self._send(
+			event=EVENT,
+			message=payload,
+			room=get_user_room(self.user),
+			user=self.user,
+			after_commit=terminal,
+		)
 		self._last_send = self._clock()
 
 	def start(self) -> None:
@@ -92,6 +108,11 @@ class StreamPublisher:
 			self._emit("tool_end", status="ok", **fields)
 		else:
 			self._emit("tool_end", status="error", error_code=result.error_code, **fields)
+
+	def action(self, call_id: str, action: dict) -> None:
+		"""A write call became a proposal that waits for the user. `action` is the action dict of the API."""
+		self.flush()
+		self._emit("action", call_id=call_id, action=action)
 
 	def notice(self, code: str) -> None:
 		self._emit("notice", code=code)

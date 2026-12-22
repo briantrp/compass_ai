@@ -22,8 +22,8 @@ def list_items() -> list[dict]:
 				"origin": "manual" if spec.app == "manual" else spec.origin,
 				"name": loader.display_name(spec) if is_skill else spec.name,
 				"description": spec.description[:300],
-				"enabled": registry.is_enabled(spec, rows) and spec.read_only,
-				"state": "ok" if spec.read_only else "unsupported",
+				"enabled": registry.is_enabled(spec, rows) and registry.is_supported(spec),
+				"state": "ok" if registry.is_supported(spec) else "unsupported",
 			}
 		)
 	items.sort(key=lambda i: (i["kind"], i["origin"], i["name"]))

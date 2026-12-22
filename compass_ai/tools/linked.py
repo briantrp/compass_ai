@@ -28,6 +28,14 @@ def _as_list(value: object) -> list[str]:
 	return [v for v in value or [] if isinstance(v, str)] if isinstance(value, list | tuple) else []
 
 
+def _table_blocked(parent: str, child: str, user: str) -> bool:
+	"""A blocked table field closes its rows. A filter on the child DocType cannot tell two tables of
+	the same kind apart, so one blocked table is enough."""
+	closed = field_access.blocks(user)
+	tables = frappe.get_meta(parent).get_table_fields()
+	return any(df.options == child and (parent, df.fieldname) in closed for df in tables)
+
+
 def _link_filters(
 	linked: str, info: dict, doctype: str, name: str, user: str
 ) -> tuple[list[list], list[list]] | None:
@@ -45,10 +53,15 @@ def _link_filters(
 	for link in links:
 		holder = link["child_doctype"]
 		parent = linked if holder != linked else None
+		if parent and _table_blocked(parent, holder, user):
+			continue
 		readable = names_of(field_access.readable_fields(holder, user, parenttype=parent))
 		or_filters += [[holder, f, "=", name] for f in _as_list(link.get("fieldname")) if f in readable]
 		dynamic = info.get("doctype_fieldname")
-		if dynamic and dynamic in readable and or_filters:
+		# without the type column a name match would list documents that link something else
+		if dynamic and dynamic not in readable:
+			return None
+		if dynamic and or_filters:
 			filters.append([holder, dynamic, "=", doctype])
 	return (filters, or_filters) if or_filters else None
 

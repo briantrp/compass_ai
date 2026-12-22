@@ -4,16 +4,23 @@ The turn runs as the owner of the message: no user switch, no permission bypass 
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass, field
 
 import frappe
 from frappe import _
 
 from compass_ai import extensions, field_access, providers, usage
+from compass_ai.actions import store as action_store
 from compass_ai.chat import context, page_context, prompt, service
 from compass_ai.chat.accumulator import Accumulator
-from compass_ai.chat.loop_helpers import fallback_counts, limit_message, refuse_all, split_question
+from compass_ai.chat.loop_helpers import (
+	current_page,
+	fallback_counts,
+	limit_message,
+	refuse_all,
+	split_question,
+)
 from compass_ai.chat.stream import StreamPublisher, summarize_arguments
+from compass_ai.chat.turn import Turn
 from compass_ai.constants import (
 	CACHE_STOP,
 	DB_FLUSH_S,
@@ -21,7 +28,6 @@ from compass_ai.constants import (
 	MAX_OUTPUT_TOKENS,
 	MAX_STEPS,
 	MAX_TOOL_CALLS_PER_STEP,
-	REASONING_MAX_CHARS,
 )
 from compass_ai.exceptions import (
 	AIOff,
@@ -31,46 +37,19 @@ from compass_ai.exceptions import (
 	ProviderError,
 	StoppedByUser,
 )
+from compass_ai.guardrails import PLACEHOLDER_PREFIX, redact_messages
+from compass_ai.guardrails.stream import redact_events
 from compass_ai.llm.cancel import CancelToken
 from compass_ai.llm.client import connect
 from compass_ai.llm.prompts import new_nonce
+from compass_ai.redaction_options import current_options
 from compass_ai.skills import loader
 from compass_ai.tools import registry
 from compass_ai.tools.context import new_tool_context
-from compass_ai.types import ChatMessage, ChatOptions, Reason, ToolContext
+from compass_ai.types import ChatMessage, ChatOptions, Reason
 
 CHAT_TEMPERATURE = 0.2
 EMPTY_STEP_RETRIES = 1  # per turn
-
-
-@dataclass
-class Turn:
-	message: str
-	conversation: str
-	owner: str
-	nonce: str
-	ctx: ToolContext
-	pub: StreamPublisher
-	acc: Accumulator
-	started: float
-	tokens_in: int = 0
-	tokens_out: int = 0
-	last_db_flush: float = 0.0
-	provider: str = ""
-	tool_log: list[dict] = field(default_factory=list)
-	notice_cut: bool = False
-	limit_hit: bool = False
-	reasoning: str = ""
-	reasoning_gap: bool = False
-	empty_retries: int = 0
-
-	def add_reasoning(self, text: str) -> None:
-		"""Thinking of all steps, capped; steps are separated by a blank line."""
-		if not text or len(self.reasoning) >= REASONING_MAX_CHARS:
-			return
-		if self.reasoning_gap:
-			text, self.reasoning_gap = "\n\n" + text, False
-		self.reasoning = (self.reasoning + text)[:REASONING_MAX_CHARS]
 
 
 def _stop_requested(message: str) -> bool:
@@ -120,10 +99,11 @@ def run_turn(message: str) -> None:
 		conversation=conv.name,
 		owner=owner,
 		nonce=new_nonce(),
-		ctx=new_tool_context(owner, conv.name, message, field_access.blocks()),
+		ctx=new_tool_context(owner, conv.name, message, field_access.blocks(owner)),
 		pub=StreamPublisher(owner, conv.name, message),
 		acc=Accumulator(),
 		started=time.monotonic(),
+		redaction=current_options(),
 	)
 	turn.pub.start()
 	try:
@@ -167,7 +147,7 @@ def _run(turn: Turn, msg, conv) -> tuple[str, Reason]:
 		blocks = context.build_context(conv, owner)
 	except ContextLost:
 		return _("The document context is no longer accessible."), "done"
-	page = _page_context(turn, msg, conv, owner)
+	page = current_page(turn.pub, msg, conv, owner)
 	if page.block and not any(b.doctype == page.block.doctype and b.name == page.block.name for b in blocks):
 		blocks = (*blocks, page.block)
 	question, history = split_question(service.load_history(conv.name, msg))
@@ -188,6 +168,10 @@ def _run(turn: Turn, msg, conv) -> tuple[str, Reason]:
 	)
 	if assembled.history_cut:
 		turn.pub.notice("context_cut")
+	messages, kinds = redact_messages(assembled.messages, turn.redaction)
+	turn.redacted.update(kinds)
+	if PLACEHOLDER_PREFIX in question:  # redacted when it was stored
+		_tell_redacted(turn)
 	config = providers.client("chat")
 	turn.provider = config.name
 	client = connect(config, cancel=CancelToken(poll=lambda: _stop_requested(turn.message)))
@@ -195,20 +179,16 @@ def _run(turn: Turn, msg, conv) -> tuple[str, Reason]:
 		opts = ChatOptions(
 			max_tokens=MAX_OUTPUT_TOKENS, temperature=CHAT_TEMPERATURE, tools=registry.tool_schemas(specs)
 		)
-		return _steps(turn, client, list(assembled.messages), opts)
+		return _steps(turn, client, messages, opts)
 	finally:
 		client.close()
 
 
-def _page_context(turn: Turn, msg, conv, owner: str) -> page_context.PageContext:
-	stored = service.load_page_ref(conv.name, msg)
-	if stored is None:
-		return page_context.PageContext("none")
-	# fresh read and fresh check: the document or the user's rights may have changed since sending
-	page = page_context.build(page_context.PageRef(*stored), owner)
-	if page.status != "ok":
-		turn.pub.notice(f"page_context_{page.status}")
-	return page
+def _tell_redacted(turn: Turn) -> None:
+	"""Once per turn. The event carries no value and no kind."""
+	if not turn.redaction_told:
+		turn.redaction_told = True
+		turn.pub.notice("redacted")
 
 
 def _steps(turn: Turn, client, messages: list[ChatMessage], opts: ChatOptions) -> tuple[str, Reason]:
@@ -220,6 +200,8 @@ def _steps(turn: Turn, client, messages: list[ChatMessage], opts: ChatOptions) -
 		turn.acc = acc = Accumulator()
 		turn.reasoning_gap = bool(turn.reasoning)
 		_stream_step(turn, client, messages, opts)
+		if turn.redacted:
+			_tell_redacted(turn)
 		tin, tout = fallback_counts(messages, acc)
 		usage.record(turn.owner, client.provider, tin, tout)
 		turn.tokens_in += tin
@@ -243,7 +225,8 @@ def _steps(turn: Turn, client, messages: list[ChatMessage], opts: ChatOptions) -
 
 
 def _stream_step(turn: Turn, client, messages: list[ChatMessage], opts: ChatOptions) -> None:
-	for ev in client.chat_stream(messages, opts):
+	events = client.chat_stream(messages, opts)
+	for ev in redact_events(events, turn.redaction, turn.redacted):
 		turn.acc.add(ev)
 		if ev.kind == "reasoning":
 			turn.add_reasoning(ev.text)
@@ -277,14 +260,25 @@ def _run_calls(turn: Turn, messages: list[ChatMessage]) -> None:
 			usage.count_tool_error(call.name)
 		turn.pub.tool_end(call, result, ms)
 		status = "ok" if result.ok else "error"
-		turn.tool_log.append(
-			{
-				"name": call.name,
-				"summary": summarize_arguments(call.arguments),
-				"status": status,
-				"duration_ms": ms,
-			}
-		)
-		messages.append(prompt.tool_message(call, result, turn.nonce))
+		entry = {
+			"name": call.name,
+			"summary": summarize_arguments(call.arguments),
+			"status": status,
+			"duration_ms": ms,
+		}
+		if result.action:
+			entry["action"] = result.action
+			_announce(turn, call.id, result.action)
+		turn.tool_log.append(entry)
+		reply = prompt.tool_message(call, result, turn.nonce)
+		cleaned, kinds = redact_messages([reply], turn.redaction)
+		turn.redacted.update(kinds)
+		messages.extend(cleaned)
 		if result.error_code == "tool_limit":
 			turn.limit_hit = True
+
+
+def _announce(turn: Turn, call_id: str, name: str) -> None:
+	# job code: the proposal must survive a later failure of the turn, and be readable when the card loads
+	frappe.db.commit()
+	turn.pub.action(call_id, action_store.present(action_store.get_own(name)))

@@ -118,7 +118,7 @@ class LLMClient:
 
 	def chat_stream(self, messages: Sequence[ChatMessage], options: ChatOptions) -> Iterator[StreamEvent]:
 		started = self._clock()
-		body = wire.build_chat_payload(self._config.model, messages, options)
+		body = wire.build_chat_payload(self._config.model, messages, options, self._config.redaction)
 		response = self._send(self._request("/chat/completions", body, options.timeout_s), started)
 		try:
 			lines = iter_capped(response.iter_lines(), MAX_STREAM_BYTES)
@@ -140,7 +140,7 @@ class LLMClient:
 		if not texts:
 			return []
 		started = self._clock()
-		body = wire.build_embed_payload(self._config.model, texts)
+		body = wire.build_embed_payload(self._config.model, texts, self._config.redaction)
 		response = self._send(self._request("/embeddings", body, 60), started)
 		try:
 			vectors = wire.parse_embeddings(read_capped(response, MAX_EMBED_BYTES), len(texts))

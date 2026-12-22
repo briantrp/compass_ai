@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 
 import frappe
 
-from compass_ai import field_access, providers
+from compass_ai import field_access, providers, restrictions
 from compass_ai.constants import CANDIDATE_FACTOR, CANDIDATE_MAX, RAG_K_DEFAULT, RAG_K_MAX, RAG_ROUNDS
 from compass_ai.exceptions import AIOff, ProviderError, RagStoreError
 from compass_ai.llm.client import connect
@@ -88,8 +88,10 @@ def _passes(
 	blocks: frozenset[tuple[str, str]],
 	memo: _Memo,
 ) -> bool:
-	return field_access.chunk_still_allowed(chunk, blocks, apps) and _may_read(
-		chunk.doctype, chunk.docname, user, memo
+	return (
+		field_access.chunk_still_allowed(chunk, blocks, apps)
+		and _may_read(chunk.doctype, chunk.docname, user, memo)
+		and not restrictions.chunk_withheld(user, chunk.doctype, chunk.field)
 	)
 
 

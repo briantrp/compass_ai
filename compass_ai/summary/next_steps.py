@@ -9,6 +9,7 @@ import time
 import uuid
 
 import frappe
+from frappe.realtime import get_user_room
 
 from compass_ai import field_access, providers, usage
 from compass_ai.chat.accumulator import Accumulator
@@ -22,8 +23,11 @@ from compass_ai.constants import (
 	RESULT_MAX_CHARS,
 )
 from compass_ai.exceptions import AIOff, CompassError, ProviderBadResponse, ProviderError
+from compass_ai.guardrails import redact, redact_messages
+from compass_ai.guardrails.stream import redact_events
 from compass_ai.llm.client import connect
 from compass_ai.llm.next_steps_prompt import FINAL_ROUND_NOTE, next_steps_messages
+from compass_ai.redaction_options import current_options
 from compass_ai.summary import service
 from compass_ai.summary.stream import SummaryStream
 from compass_ai.tools import registry
@@ -56,7 +60,7 @@ def enqueue_next_steps(doctype: str, name: str, user: str) -> dict[str, str]:
 
 
 def read_tools(rag_on: bool) -> tuple[ToolSpec, ...]:
-	return tuple(s for s in registry.offered(rag_on) if s.name not in EXCLUDED_TOOLS)
+	return tuple(s for s in registry.offered(rag_on) if s.read_only and s.name not in EXCLUDED_TOOLS)
 
 
 class NextStepsRun:
@@ -65,7 +69,9 @@ class NextStepsRun:
 		self.specs = specs
 		self.user, self.request_id, self.doctype, self.name = ids
 		self.nonce = secrets.token_hex(4)
-		self.ctx = new_tool_context(self.user, "", "", field_access.blocks())
+		self.redaction = current_options()
+		self.redacted: set[str] = set()
+		self.ctx = new_tool_context(self.user, "", "", field_access.blocks(self.user))
 		self.stream = SummaryStream(
 			self.user,
 			self.request_id,
@@ -104,7 +110,8 @@ class NextStepsRun:
 
 	def _once(self, options: ChatOptions) -> Accumulator:
 		acc = Accumulator()
-		for ev in self.client.chat_stream(self.messages, options):
+		events = self.client.chat_stream(self.messages, options)
+		for ev in redact_events(events, self.redaction, self.redacted):
 			acc.add(ev)
 			if ev.kind == "text":  # reasoning never reaches the UI
 				self.stream.add(ev.text)
@@ -130,7 +137,9 @@ class NextStepsRun:
 			if result.error_code == "tool_failed":
 				usage.count_tool_error(call.name)
 			self._publish_step(call.name, "ok" if result.ok else "error")
-			self.messages.append(tool_message(call, result, self.nonce))
+			cleaned, kinds = redact_messages([tool_message(call, result, self.nonce)], self.redaction)
+			self.redacted.update(kinds)
+			self.messages.extend(cleaned)
 
 	def _publish_step(self, tool: str, status: str) -> None:
 		payload = {
@@ -141,7 +150,10 @@ class NextStepsRun:
 			"status": status,
 		}
 		try:
-			frappe.publish_realtime(event=STEP_EVENT, message=payload, user=self.user)
+			# the room is explicit: with `user` alone a task id of the caller would win over the user
+			frappe.publish_realtime(
+				event=STEP_EVENT, message=payload, room=get_user_room(self.user), user=self.user
+			)
 		except Exception:
 			# never into the job: log the request id only
 			frappe.logger("compass_ai").error("next steps step failed request_id=%s", self.request_id)
@@ -158,8 +170,9 @@ def _next_steps(doctype: str, name: str, user: str, request_id: str) -> str:
 	if data.state != "ok":
 		raise CompassError(data.state)
 	language = frappe.translate.get_user_lang(user)
+	cleaned = redact(data.text, current_options())
 	messages = next_steps_messages(
-		data.text, doctype, name, secrets.token_hex(4), language, NEXT_STEPS_MAX_TOOL_ROUNDS
+		cleaned.text, doctype, name, secrets.token_hex(4), language, NEXT_STEPS_MAX_TOOL_ROUNDS
 	)
 	config = providers.client("chat")
 	client = connect(config)
@@ -167,6 +180,7 @@ def _next_steps(doctype: str, name: str, user: str, request_id: str) -> str:
 	run = NextStepsRun(
 		client, config.name, messages, read_tools(state.rag == "on"), (user, request_id, doctype, name)
 	)
+	run.redacted.update(cleaned.kinds)
 	try:
 		text = run.go()
 	except ProviderError:
@@ -179,7 +193,7 @@ def _next_steps(doctype: str, name: str, user: str, request_id: str) -> str:
 		)
 	if not text:
 		raise ProviderBadResponse("empty")
-	return text[:RESULT_MAX_CHARS]
+	return service.with_redaction_note(text[:RESULT_MAX_CHARS], run.redacted)
 
 
 def run(doctype: str, name: str, user: str, request_id: str) -> None:

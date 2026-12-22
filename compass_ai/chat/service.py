@@ -19,6 +19,8 @@ from compass_ai.constants import (
 	REASONING_MAX_CHARS,
 	STALE_MESSAGE_S,
 )
+from compass_ai.guardrails import redact
+from compass_ai.redaction_options import current_options
 from compass_ai.types import ChatMessage
 
 TITLE_MAX_CHARS = 60
@@ -32,6 +34,7 @@ class TurnStart:
 	user_message: str
 	assistant_message: str
 	job_id: str
+	redacted: tuple[str, ...] = ()  # kinds only, never values
 
 
 def _cutoff():
@@ -85,6 +88,9 @@ def start_turn(
 	context_name: str | None,
 	page_context: tuple[str, str] | None = None,
 ) -> TurnStart:
+	# before the title and the row: the raw value is never stored
+	cleaned = redact(text, current_options())
+	text = cleaned.text
 	if conversation is None:
 		conversation = _new_conversation(text, context_doctype, context_name)
 	else:
@@ -107,7 +113,7 @@ def start_turn(
 		enqueue_after_commit=True,
 		message=assistant,
 	)
-	return TurnStart(conversation, user_message, assistant, job_id)
+	return TurnStart(conversation, user_message, assistant, job_id, tuple(sorted(cleaned.kinds)))
 
 
 def load_turn(message: str) -> tuple[Document, Document]:

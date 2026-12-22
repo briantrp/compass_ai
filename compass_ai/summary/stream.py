@@ -7,6 +7,7 @@ import time
 from collections.abc import Callable
 
 import frappe
+from frappe.realtime import get_user_room
 
 from compass_ai.constants import SUMMARY_FLUSH_MS, SUMMARY_READ_CHECK_S
 
@@ -82,7 +83,9 @@ class SummaryStream:
 		try:
 			# no after_commit: the job holds no transaction, the text is not stored anywhere
 			# looked up per call so a test or a patch of frappe.publish_realtime takes effect
-			(self._send or frappe.publish_realtime)(event=self._event, message=payload, user=self.user)
+			send = self._send or frappe.publish_realtime
+			# the room is explicit: with `user` alone a task id of the caller would win over the user
+			send(event=self._event, message=payload, room=get_user_room(self.user), user=self.user)
 		except Exception:
 			# never into the job: log the request id only
 			frappe.logger("compass_ai").error("summary delta failed request_id=%s", self.request_id)

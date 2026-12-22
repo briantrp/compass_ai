@@ -13,12 +13,20 @@ from compass_ai.exceptions import (
 	ProviderError,
 	ProviderRateLimit,
 )
-from compass_ai.types import ChatMessage, ChatOptions, StreamEvent
+from compass_ai.guardrails import redact_data, redact_messages
+from compass_ai.types import ChatMessage, ChatOptions, RedactionOptions, StreamEvent
 
 _CONTEXT_CODES = frozenset({"context_length_exceeded", "string_above_max_length"})
 
 
-def build_chat_payload(model: str, messages: Sequence[ChatMessage], options: ChatOptions) -> dict:
+def build_chat_payload(
+	model: str,
+	messages: Sequence[ChatMessage],
+	options: ChatOptions,
+	redaction: RedactionOptions | None = None,
+) -> dict:
+	# last gate: whatever a caller assembled, nothing leaves unredacted
+	messages, _kinds = redact_messages(messages, redaction)
 	payload: dict = {
 		"model": model,
 		"messages": _merge_system([_message(m) for m in messages]),
@@ -29,7 +37,7 @@ def build_chat_payload(model: str, messages: Sequence[ChatMessage], options: Cha
 		"temperature": options.temperature,
 	}
 	if options.tools:
-		payload["tools"] = list(options.tools)
+		payload["tools"] = redact_data(options.tools, redaction)
 	return payload
 
 
@@ -57,8 +65,8 @@ def _message(m: ChatMessage) -> dict:
 	return out
 
 
-def build_embed_payload(model: str, texts: Sequence[str]) -> dict:
-	return {"model": model, "input": list(texts)}
+def build_embed_payload(model: str, texts: Sequence[str], redaction: RedactionOptions | None = None) -> dict:
+	return {"model": model, "input": redact_data(list(texts), redaction)}
 
 
 def _reasoning_text(delta: Mapping) -> str:

@@ -5,7 +5,9 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from compass_ai import usage
+from compass_ai.chat import page_context, service
 from compass_ai.chat.accumulator import Accumulator
+from compass_ai.chat.stream import StreamPublisher
 from compass_ai.llm.prompts import estimate_tokens  # noqa: F401  (re-export for tests)
 from compass_ai.tools.registry import ERROR_TEXTS
 from compass_ai.types import ChatMessage, ToolCall
@@ -38,3 +40,14 @@ def fallback_counts(messages: Sequence[ChatMessage], acc: Accumulator) -> tuple[
 		usage.estimate_tokens(sum(len(m.content) for m in messages)),
 		usage.estimate_tokens(len(acc.text)),
 	)
+
+
+def current_page(pub: StreamPublisher, msg, conv, owner: str) -> page_context.PageContext:
+	stored = service.load_page_ref(conv.name, msg)
+	if stored is None:
+		return page_context.PageContext("none")
+	# fresh read and fresh check: the document or the user's rights may have changed since sending
+	page = page_context.build(page_context.PageRef(*stored), owner)
+	if page.status != "ok":
+		pub.notice(f"page_context_{page.status}")
+	return page

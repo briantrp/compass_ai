@@ -8,7 +8,7 @@ from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 
 from compass_ai.chat.context import ContextBlock
-from compass_ai.chat.prompt_text import CORE_PROMPT, tool_guide
+from compass_ai.chat.prompt_text import CORE_PROMPT, PROPOSAL_WAITS, tool_guide
 from compass_ai.constants import SKILL_MAX_CHARS
 from compass_ai.llm.prompts import fit_history, wrap_untrusted
 from compass_ai.tools.registry import ERROR_TEXTS
@@ -78,6 +78,9 @@ def _skill_block(call: ToolCall, data: object) -> str | None:
 
 
 def tool_message(call: ToolCall, result: ToolResult, nonce: str) -> ChatMessage:
+	if result.action:
+		# our own fixed text: inside an untrusted block the model would be told to ignore it
+		return ChatMessage("tool", PROPOSAL_WAITS, tool_call_id=call.id)
 	if call.name == "load_skill" and result.ok:
 		block = _skill_block(call, result.data)
 		if block is not None:

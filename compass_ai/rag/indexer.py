@@ -22,9 +22,11 @@ from compass_ai.constants import (
 )
 from compass_ai.exceptions import ProviderError, RagStoreError
 from compass_ai.field_access import indexable_texts
+from compass_ai.guardrails import redact
 from compass_ai.llm.client import connect
 from compass_ai.rag import extra_texts, housekeeping, sources, state, store
 from compass_ai.rag.chunker import chunk_text
+from compass_ai.redaction_options import current_options
 from compass_ai.types import Chunk
 
 if TYPE_CHECKING:
@@ -79,8 +81,9 @@ def _wanted_chunks(app: str, doc: Document) -> dict[str, Chunk]:
 	if sources.attachments_enabled(app):
 		texts += extra_texts.file_texts(doc.doctype, doc.name)
 	wanted: dict[str, Chunk] = {}
+	redaction = current_options()
 	for path, text in texts:
-		for part in chunk_text(text):
+		for part in chunk_text(redact(text, redaction).text):
 			if len(wanted) >= MAX_CHUNKS_PER_DOC:  # over all fields, not per field
 				return wanted
 			digest = hashlib.sha256(part.encode()).hexdigest()
@@ -117,7 +120,8 @@ def _index_one(app: str, doctype: str, name: str) -> None:
 		return
 	wanted = _wanted_chunks(app, frappe.get_doc(doctype, name))
 	have = store.names_for_doc(doctype, name)
-	new = [wanted[n] for n in sorted(wanted.keys() - have)]
+	# document order, not hash order: what reaches the provider must not depend on the record name
+	new = [chunk for key, chunk in wanted.items() if key not in have]
 	vectors = _embed(doctype, new)  # network first: no write transaction waits on a provider
 	store.delete_names(have - wanted.keys())
 	store.insert(new, vectors)
