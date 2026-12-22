@@ -6,6 +6,7 @@ export const routes: RouteRecordRaw[] = [
 	{ path: "/", redirect: "/chat" },
 	{ path: "/chat", name: "chat", component: () => import("./views/ChatPage.vue"), meta: { kind: "chat", title: __("Chat") } },
 	{ path: "/chat/:conversation", name: "chat-conversation", component: () => import("./views/ChatPage.vue"), meta: { kind: "chat", title: __("Chat") } },
+	{ path: "/approvals", name: "approvals", component: () => import("./views/ApprovalsPage.vue"), meta: { kind: "chat", withoutAi: true, title: __("Pending approvals") } },
 	{ path: "/:pathMatch(.*)*", redirect: "/chat" },
 ]
 

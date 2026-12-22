@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MoonIcon, SearchIcon, SettingsIcon, SquarePenIcon, SunIcon } from "lucide-vue-next"
+import { BotIcon, ClipboardCheckIcon, MoonIcon, SearchIcon, SettingsIcon, SquarePenIcon, SunIcon } from "lucide-vue-next"
 import { computed, nextTick, onMounted, ref, watch } from "vue"
 import { RouterLink, useRoute, useRouter } from "vue-router"
 import {
@@ -26,6 +26,7 @@ const props = defineProps<{ access: BootData["access"] }>()
 // Settings is another entry (Tailwind 3 and Frappe UI): the link is a normal page load.
 const SETTINGS_URL = "/compass/settings/general"
 const SKILLS_URL = "/compass/settings/skills"
+const AGENTS_URL = "/compass/agents"
 
 const route = useRoute()
 const router = useRouter()
@@ -95,6 +96,22 @@ async function onRemove(id: string): Promise<void> {
 							<SquarePenIcon aria-hidden="true" />
 							<span>{{ __("New chat") }}</span>
 						</RouterLink>
+					</SidebarMenuButton>
+				</SidebarMenuItem>
+				<SidebarMenuItem>
+					<SidebarMenuButton as-child>
+						<RouterLink to="/approvals">
+							<ClipboardCheckIcon aria-hidden="true" />
+							<span>{{ __("Pending approvals") }}</span>
+						</RouterLink>
+					</SidebarMenuButton>
+				</SidebarMenuItem>
+				<SidebarMenuItem v-if="access.builder">
+					<SidebarMenuButton as-child>
+						<a :href="AGENTS_URL">
+							<BotIcon aria-hidden="true" />
+							<span>{{ __("Agents") }}</span>
+						</a>
 					</SidebarMenuButton>
 				</SidebarMenuItem>
 				<SidebarMenuItem>

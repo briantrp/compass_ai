@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { HistoryIcon, Maximize2Icon, RotateCcwIcon, XIcon } from "lucide-vue-next"
-import { computed, onBeforeUnmount, onMounted, ref, toRef, watch } from "vue"
+import { ClipboardCheckIcon, HistoryIcon, Maximize2Icon, RotateCcwIcon, XIcon } from "lucide-vue-next"
+import { computed, onBeforeUnmount, onMounted, ref, toRef, watch, provide } from "vue"
 import { loadBoot } from "@/api/chat"
 import { connectRealtime } from "@/api/realtime"
 import { Button } from "@/chat/ui/button"
+import { FIX_KEY } from "@/chat/components/fixAction"
 import ChatComposer from "@/chat/components/ChatComposer.vue"
 import SendQueue from "@/chat/components/SendQueue.vue"
 import { useSendQueue } from "@/composables/useSendQueue"
@@ -16,6 +17,7 @@ import MessageList from "@/chat/components/MessageList.vue"
 import SuggestionChips from "@/chat/components/SuggestionChips.vue"
 import KaiAvatar from "@/components/kai/KaiAvatar.vue"
 import { kaiStateFor } from "@/components/kai/kaiState"
+import { useActions } from "@/composables/useActions"
 import { useChatStream } from "@/composables/useChatStream"
 import { useConversations } from "@/composables/useConversations"
 import type { BootState } from "@/composables/useBoot"
@@ -39,6 +41,7 @@ const realtime = connectRealtime(props.transport)
 const conversation = toRef(store, "activeId")
 const provider = ref<string | null>(null)
 const chat = useChatStream({ realtime, conversation, provider })
+const proposals = useActions({ realtime, conversation, stream: chat.state })
 const kai = computed(() => kaiStateFor(chat.state.value))
 
 const bootData = computed(() => (boot.value.status === "ready" ? boot.value.boot : null))
@@ -98,6 +101,9 @@ function send(text: string): void {
 	// per question: the page the user is on now, or null when the chip was removed
 	void chat.send(text, undefined, () => composer.value?.clear(), pageContext.value)
 }
+
+// a failed proposal card sends its repair request like any typed message
+provide(FIX_KEY, (text: string) => void send(text))
 </script>
 
 <template>
@@ -120,6 +126,15 @@ function send(text: string): void {
 				@click="showHistory = !showHistory"
 			>
 				<HistoryIcon aria-hidden="true" />
+			</Button>
+			<Button
+				variant="ghost"
+				size="icon"
+				:aria-label="__('Pending approvals')"
+				:title="__('Pending approvals')"
+				@click="emit('navigate', '/compass/approvals')"
+			>
+				<ClipboardCheckIcon aria-hidden="true" />
 			</Button>
 			<Button variant="ghost" size="icon" :aria-label="__('Open full page')" :title="__('Open full page')" @click="openFullPage">
 				<Maximize2Icon aria-hidden="true" />
@@ -145,12 +160,15 @@ function send(text: string): void {
 					:messages="store.messages"
 					:stream="chat.state.value"
 					:state="store.messageState"
+					:actions="proposals.actions.value"
+					@action="proposals.upsert"
 				/>
 				<div v-else class="flex min-h-0 flex-1 flex-col justify-center overflow-y-auto py-4">
 					<EmptyChat :name="transport.first_name ?? ''">
 						<SuggestionChips variant="rows" @pick="send" />
 					</EmptyChat>
 				</div>
+				<p v-if="proposals.failed.value" role="alert" class="px-3 text-sm text-destructive">{{ __("Proposed changes could not be loaded. Reload the page.") }}</p>
 				<div class="px-3 pb-1 pt-1">
 					<PageContextChip v-if="pageContext" :context="pageContext" :hint="contextHint" @remove="dismissed = contextKey(pageContext)" />
 					<SendQueue :items="queue.items.value" @remove="queue.remove" />

@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue"
+import { computed, ref, watch, provide } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import { getRealtime, transportLang } from "@/api/transport"
+import { FIX_KEY } from "@/chat/components/fixAction"
 import ChatComposer from "@/chat/components/ChatComposer.vue"
 import ChatNotice from "@/chat/components/ChatNotice.vue"
 import ContextBar from "@/chat/components/ContextBar.vue"
@@ -10,6 +11,7 @@ import EmptyChat from "@/chat/components/EmptyChat.vue"
 import MessageList from "@/chat/components/MessageList.vue"
 import SuggestionChips from "@/chat/components/SuggestionChips.vue"
 import UsageContext from "@/chat/components/UsageContext.vue"
+import { useActions } from "@/composables/useActions"
 import { useBoot } from "@/composables/useBoot"
 import { useChatStream } from "@/composables/useChatStream"
 import { useSendQueue } from "@/composables/useSendQueue"
@@ -34,6 +36,12 @@ const stream = useChatStream({
 	realtime: getRealtime(),
 	conversation: computed(() => store.activeId),
 	onCreated: (id) => void router.replace(`/chat/${id}`),
+})
+
+const proposals = useActions({
+	realtime: getRealtime(),
+	conversation: computed(() => store.activeId),
+	stream: stream.state,
 })
 
 watch(
@@ -103,6 +111,9 @@ async function onSend(text: string): Promise<void> {
 function onSource(n: number): void {
 	document.getElementById(`source-${n}`)?.scrollIntoView({ block: "nearest" })
 }
+
+// a failed proposal card sends its repair request like any typed message
+provide(FIX_KEY, (text: string) => void onSend(text))
 </script>
 
 <template>
@@ -125,10 +136,13 @@ function onSource(n: number): void {
 				:messages="store.messages"
 				:stream="stream.state.value"
 				:state="store.messageState"
+				:actions="proposals.actions.value"
+				@action="proposals.upsert"
 				@retry="stream.retry"
 				@source="onSource"
 			/>
 			<p v-if="stream.sendError.value" role="alert" class="mx-auto w-full max-w-3xl px-6 pb-1 text-sm text-destructive">{{ stream.sendError.value }}</p>
+			<p v-if="proposals.failed.value" role="alert" class="mx-auto w-full max-w-3xl px-6 pb-1 text-sm text-destructive">{{ __("Proposed changes could not be loaded. Reload the page.") }}</p>
 			<p class="sr-only" role="status" aria-live="polite">{{ liveText }}</p>
 			<div class="mx-auto w-full max-w-3xl px-4 pb-1">
 				<SendQueue :items="queue.items.value" @remove="queue.remove" />

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue"
-import { RouterView } from "vue-router"
+import { RouterView, useRoute } from "vue-router"
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/chat/ui/sidebar"
 import { gateFor } from "@/components/shell/gate"
 import { provideBoot, type BootState } from "@/composables/useBoot"
@@ -22,7 +22,13 @@ provideUserName(props.boot.transport?.first_name ?? "")
 const access = computed(() =>
 	state.value.status === "ready" ? state.value.boot.access : { user: false, admin: false, builder: false },
 )
-const reason = computed(() => gateFor("chat", state.value))
+const route = useRoute()
+const reason = computed(() => {
+	const gate = gateFor("chat", state.value)
+	// Open proposals stay reachable while AI is off. An unresolved first route shows no gate yet, else it would flash.
+	if (gate?.startsWith("off_") && (route.meta.withoutAi || route.matched.length === 0)) return null
+	return gate
+})
 
 function reload(): void {
 	location.reload()
