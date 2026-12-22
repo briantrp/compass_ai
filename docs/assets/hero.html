@@ -1,0 +1,45 @@
+<!doctype html><meta charset=utf-8><style>
+@font-face{font-family:F;src:url(../../frontend/node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2);font-weight:300 900}
+@font-face{font-family:O;src:url(../../frontend/node_modules/@fontsource-variable/onest/files/onest-latin-wght-normal.woff2);font-weight:100 900}
+:root{--bg:#fff;--tx:#032d42;--sub:#4d6573;--dot:#c3ccd3;--chip:#fff;--line:#d3dde3;--tint:#e3f5f2;--tl:#9fdcd4;--tt:#0b6b62;--ac:#62d84e;--sh:0 20px 50px -12px rgba(3,45,66,.28),0 2px 6px rgba(3,45,66,.12)}
+.dark{--bg:#0f191f;--tx:#f3f7fa;--sub:#8fa2ae;--dot:#3b4d58;--chip:#17242d;--line:#2d414d;--tint:#173a34;--tl:#25544b;--tt:#7fe0d3;--sh:0 20px 50px -12px rgba(0,0,0,.7),0 2px 6px rgba(0,0,0,.4)}
+html,body{margin:0}
+#h{width:1200px;height:450px;position:relative;overflow:hidden;background:var(--bg);font-family:O,sans-serif;color:var(--tx)}
+#g{position:absolute;inset:0;background-image:radial-gradient(circle,var(--dot) 1.2px,transparent 1.4px);background-size:22px 22px;-webkit-mask-image:radial-gradient(ellipse 75% 85% at 40% 50%,#000 25%,transparent 100%)}
+#l{position:absolute;left:56px;top:84px;width:560px}
+.brand{display:flex;align-items:center;gap:16px}
+.brand svg{width:76px;height:76px}
+h1{font:800 52px/1 F,sans-serif;margin:0;letter-spacing:-1.2px}
+h1 span{color:var(--tt)}
+.tag{font:500 20px/1.4 O,sans-serif;color:var(--sub);margin:20px 0 22px;width:500px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.c{font:600 13px/1 O,sans-serif;padding:8px 12px;border-radius:99px;background:var(--tint);border:1px solid var(--tl);color:var(--tt);white-space:nowrap}
+.c.p{background:transparent;border:1px dashed var(--line);color:var(--sub);font-weight:500}
+.c.p b{font-weight:700;margin-left:6px;font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--tx);opacity:.7}
+.sp{width:100%;height:4px}
+#s{position:absolute;left:668px;top:84px;width:760px;border-radius:14px;box-shadow:var(--sh);border:1px solid var(--line);display:block}
+</style>
+<div id=h class=THEME><div id=g></div>
+<div id=l><div class=brand><svg id=k viewBox="0 0 80 80"></svg><h1>Compass <span>for Frappe</span></h1></div>
+<p class=tag>An AI assistant for Frappe and ERPNext that respects your permissions.</p>
+<div class=chips>
+<span class=c>Bring your own LLM (BYOLLM)</span><span class=c>OpenAI-compatible</span><span class=c>RAG</span><span class=c>ACL-aware</span>
+<span class=c>Read-only tools</span><span class=c>Write actions with approval</span><span class=c>Agents</span><span class=c>Skills</span>
+<span class=c>Desk bubble</span><span class=c>en, de, fr, it</span><span class="c p">MCP<b>planned</b></span>
+</div></div>
+<img id=s src="screenshots/chat-MODE.png"></div>
+<script>
+const st=Math.PI*2,k=8,a=.09,phi=-Math.PI/2/k,pts=[];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+for(let i=0;i<96;i++){const t=i/96*st,r=1+a*Math.cos(k*(t-phi)),x=Math.cos(t)*r,y=Math.sin(t)*r;pts.push([x,y]);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+const cx=(x0+x1)/2,cy=(y0+y1)/2,s=Math.max(x1-x0,y1-y0)/2;
+const p=pts.map(([x,y])=>[40+(x-cx)/s*33,40+(y-cy)/s*33]),m=(u,v)=>[(u[0]+v[0])/2,(u[1]+v[1])/2];
+let s0=m(p[95],p[0]),d='M'+s0.join(' ');for(let i=0;i<96;i++){const e=m(p[i],p[(i+1)%96]);d+='Q'+p[i].join(' ')+' '+e.join(' ')}
+const dark=document.getElementById('h').classList.contains('dark');
+document.getElementById('k').innerHTML='<path d="'+d+'Z" fill="#2fb3a6"/><g fill="#fff"><rect x="29.5" y="32" width="4.6" height="11" rx="2.3"/><rect x="45.9" y="32" width="4.6" height="11" rx="2.3"/></g>';
+</script>
+<!--
+Source of hero-light.png and hero-dark.png. This is a template, not a finished page:
+replace THEME with "dark" or nothing, and MODE with "dark" or "light", save the result
+in this folder, and take a 1200x450 screenshot at device scale factor 2.
+The fonts are not in git. They come from the frontend packages, so install those first.
+-->
