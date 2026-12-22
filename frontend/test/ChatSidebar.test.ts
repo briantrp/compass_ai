@@ -44,6 +44,13 @@ describe("ChatSidebar", () => {
 		expect(hrefs(await sidebar({ user: true, admin: false, builder: true }))).toContain("/compass/settings/skills")
 		expect(hrefs(await sidebar({ user: true, admin: false, builder: false })).filter((h) => h?.includes("settings"))).toEqual([])
 	})
+	it("links to the agents page only for agent builders who are Compass users too", async () => {
+		const agents = "/compass/agents"
+		const builder = await sidebar({ user: true, admin: false, builder: true })
+		expect(builder.get(`a[href="${agents}"]`).text()).toBe("Agents")
+		expect(hrefs(await sidebar({ user: true, admin: true, builder: false }))).not.toContain(agents)
+		expect(hrefs(await sidebar({ user: false, admin: false, builder: true }))).not.toContain(agents)
+	})
 	it("has a labelled theme toggle", async () => {
 		const w = await sidebar({ user: true, admin: false, builder: false })
 		expect(w.find('button[aria-label*="theme"]').exists()).toBe(true)

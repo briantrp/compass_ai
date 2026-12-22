@@ -17,8 +17,8 @@ describe("admin client: verbs and method names (DD section 6)", () => {
 		mock.mockResolvedValue({ provider: "p", approved: true, address: "h:443" })
 		await approvePrivateAddress("p", "h:443")
 		expect(last()).toMatchObject({ url: "/api/method/compass_ai.api.admin.approve_private_address", method: "POST" })
-		mock.mockResolvedValue({ rag_state: "reindexing" })
-		await reindex({ signature: "a|b|3" })
+		mock.mockResolvedValue({ ok: true }) // the exact answer of confirm_reindex
+		expect(await reindex({ signature: "a|b|3" })).toEqual({ ok: true, data: { ok: true } })
 		expect(last()).toMatchObject({ url: "/api/method/compass_ai.api.admin.confirm_reindex", method: "POST" })
 		expect(last().params).toEqual({ signature: "a|b|3" })
 	})

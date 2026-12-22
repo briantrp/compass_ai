@@ -9,6 +9,7 @@ import { BOOT_KEY } from "@/composables/useBoot"
 import type { BootData } from "@/types/boot"
 import type { MessageItem } from "@/types/chat"
 import ChatPage from "@/chat/views/ChatPage.vue"
+import { renderMarkdown } from "@/utils/markdown"
 
 export const bootData = (over: Partial<BootData> = {}): BootData => ({
 	access: { user: true, admin: false, builder: false },
@@ -22,6 +23,7 @@ export const bootData = (over: Partial<BootData> = {}): BootData => ({
 	summary_blocked_doctypes: [],
 	limit: null,
 	chat_providers: [],
+	writes_enabled: true,
 	...over,
 })
 
@@ -77,6 +79,8 @@ export function wire(apiMock: ApiMock): void {
 }
 
 export async function mountChat(boot: BootData = bootData(), path = "/chat") {
+	// marked and dompurify are lazy imports: loading them can take longer than settle() on a busy machine
+	await renderMarkdown("", [])
 	setActivePinia(createPinia())
 	const rt = fakeRealtime()
 	setRealtime(rt.connection)
