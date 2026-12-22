@@ -15,14 +15,14 @@ body,
 body {
 	background: var(--cp-canvas);
 	color: var(--cp-text);
-	font-family: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+	font-family: "InterVar", ui-sans-serif, system-ui, sans-serif;
 	line-height: 1.5;
 }
 
 h1,
 h2,
 h3 {
-	font-family: "Onest Variable", ui-sans-serif, system-ui, sans-serif;
+	font-family: "InterVar", ui-sans-serif, system-ui, sans-serif;
 	color: var(--cp-text-strong);
 	letter-spacing: -0.01em;
 	line-height: 1.1;

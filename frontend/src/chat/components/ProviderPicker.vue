@@ -36,7 +36,7 @@ function pick(name: unknown): void {
 		<span v-if="providers.length === 1" class="px-2 text-xs text-muted-foreground" :title="current.model">{{ current.label }}</span>
 		<ModelSelector v-else v-model:open="open">
 			<ModelSelectorTrigger as-child>
-				<Button variant="ghost" size="sm" class="h-7 max-w-56 gap-1 rounded-full px-2 text-xs font-normal text-muted-foreground" type="button">
+				<Button variant="ghost" size="sm" class="h-7 max-w-56 gap-1 rounded-md px-2 text-xs font-normal text-muted-foreground" type="button">
 					<span class="truncate">{{ current.label }}</span>
 					<ChevronDownIcon class="size-3.5 shrink-0" aria-hidden="true" />
 				</Button>

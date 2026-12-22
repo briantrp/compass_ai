@@ -14,7 +14,7 @@ const emit = defineEmits<{ submit: [] }>()
 
 <template>
 	<form class="w-full" @submit.prevent="emit('submit')">
-		<InputGroup :class="cn('rounded-3xl bg-background shadow-sm', props.disabled && 'opacity-60', props.class)">
+		<InputGroup :class="cn('rounded-xl bg-background p-1 shadow-cp has-[[data-slot=input-group-control]:focus-visible]:border-cp-subtle has-[[data-slot=input-group-control]:focus-visible]:ring-0 has-disabled:bg-background has-disabled:opacity-100 dark:bg-background dark:has-disabled:bg-background', props.disabled && 'opacity-60', props.class)">
 			<slot />
 		</InputGroup>
 	</form>

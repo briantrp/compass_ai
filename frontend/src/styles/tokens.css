@@ -1,53 +1,64 @@
-/* The only file with colour literals (rule 20.1). Light is derived, dark is measured. */
+/* The only file with colour literals (rule 20.1). Neutral greys and a near black primary, as in Frappe UI. */
 :root,
 :host {
 	--cp-bg: #ffffff;
-	--cp-bg-deep: #f3f6f8;
-	--cp-accent: #62d84e;
+	--cp-bg-deep: #f8f8f8;
+	--cp-accent: #171717;
 	--cp-teal: #23c2ce;
 	--cp-blue: #5a7aff;
 	--cp-sky: #52b8ff;
-	--cp-text: #032d42;
-	--cp-text-strong: #021c29;
-	--cp-on-accent: #032d42;
+	--cp-text: #383838;
+	--cp-text-strong: #171717;
+	--cp-on-accent: #ffffff;
 	--cp-secondary-bg: #ffffff;
-	--cp-secondary-text: #1d1d1d;
+	--cp-secondary-text: #171717;
 	--cp-success-on-dark: #30eb23;
 	/* neutral surface scale (shadcn-like): canvas behind the card, fine borders, quiet text */
 	--cp-success: #1a7f37;
 	--cp-danger: #cf222e;
-	--cp-accent-hover: #4fc23c;
-	--cp-tint: #f1faee;
-	--cp-tint-line: #d3ecc9;
-	--cp-canvas: #f4f5f7;
-	--cp-line: #e3e6ea;
-	--cp-hover: rgb(3 45 66 / 6%);
-	--cp-subtle: #5f6c76;
-	--cp-shadow: 0 1px 2px rgb(3 45 66 / 6%);
-	--cp-shadow-lg: 0 12px 32px -8px rgb(3 45 66 / 22%), 0 2px 6px rgb(3 45 66 / 8%);
+	--cp-accent-hover: #383838;
+	--cp-tint: #f3f3f3;
+	--cp-tint-line: #e2e2e2;
+	--cp-canvas: #f8f8f8;
+	--cp-line: #ededed;
+	--cp-hover: rgb(0 0 0 / 5%);
+	--cp-subtle: #6e6e6e;
+	--cp-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+	--cp-shadow-lg: 0 12px 32px -8px rgb(0 0 0 / 18%), 0 2px 6px rgb(0 0 0 / 6%);
 }
 
 [data-theme="dark"],
 :host([data-theme="dark"]) {
-	/* calm blue-grey surfaces: the card is a little lighter than the canvas behind it, borders stay quiet */
-	--cp-bg: #17242d;
-	--cp-bg-deep: #0f191f;
-	--cp-text: #d5dfe6;
-	--cp-text-strong: #f3f7fa;
+	/* neutral surfaces: the card is a little lighter than the canvas behind it, borders stay quiet */
+	--cp-bg: #171717;
+	--cp-bg-deep: #0f0f0f;
+	--cp-text: #d4d4d4;
+	--cp-text-strong: #f8f8f8;
+	--cp-on-accent: #171717;
 	--cp-success: #4ade80;
 	--cp-danger: #f28b82;
-	--cp-accent: #55c443;
-	--cp-accent-hover: #6bd35a;
-	--cp-tint: #173a34;
-	--cp-tint-line: #25544b;
-	--cp-secondary-bg: #1e2e38;
-	--cp-secondary-text: #d5dfe6;
-	--cp-canvas: #0f191f;
-	--cp-line: #26363f;
+	--cp-accent: #f3f3f3;
+	--cp-accent-hover: #d4d4d4;
+	--cp-tint: #232323;
+	--cp-tint-line: #383838;
+	--cp-secondary-bg: #1f1f1f;
+	--cp-secondary-text: #d4d4d4;
+	--cp-canvas: #0f0f0f;
+	--cp-line: #2b2b2b;
 	--cp-hover: rgb(255 255 255 / 6%);
-	--cp-subtle: #8fa2ae;
+	--cp-subtle: #999999;
 	--cp-shadow: 0 1px 2px rgb(0 0 0 / 30%);
 	--cp-shadow-lg: 0 12px 32px -8px rgb(0 0 0 / 55%), 0 2px 6px rgb(0 0 0 / 28%);
+}
+
+/* Chart series, the palette of Frappe UI: blue first, so one series is calm. */
+:root,
+:host {
+	--cp-chart-1: #318ad8;
+	--cp-chart-2: #9c45e3;
+	--cp-chart-3: #e86c13;
+	--cp-chart-4: #f683ae;
+	--cp-chart-5: #7c7c7c;
 }
 
 /* Kai (P23): body and eye colour of the avatar, the face shape comes from the name. */

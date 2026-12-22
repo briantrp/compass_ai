@@ -17,13 +17,13 @@ const emit = defineEmits<{ stop: [] }>()
 		type="button"
 		variant="outline"
 		size="icon-sm"
-		class="rounded-full"
+		class="size-7 rounded-md"
 		:aria-label="stopLabel"
 		@click="emit('stop')"
 	>
 		<SquareIcon class="size-3.5 fill-current" aria-hidden="true" />
 	</InputGroupButton>
-	<InputGroupButton v-else type="submit" variant="default" size="icon-sm" class="rounded-full" :disabled="disabled" :aria-label="sendLabel">
+	<InputGroupButton v-else type="submit" variant="default" size="icon-sm" class="size-7 rounded-md" :disabled="disabled" :aria-label="sendLabel">
 		<ArrowUpIcon class="size-4" aria-hidden="true" />
 	</InputGroupButton>
 </template>

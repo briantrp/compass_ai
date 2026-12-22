@@ -1,3 +1,2 @@
-/* Self-hosted variable fonts, licence OFL-1.1 (rule 24.4). Vite hashes the files. */
-@import "@fontsource-variable/onest";
-@import "@fontsource-variable/figtree";
+/* Inter, self-hosted as shipped by frappe-ui, licence OFL-1.1 (rule 24.4). Vite hashes the files. */
+@import "../../node_modules/frappe-ui/src/fonts/Inter/inter.css";

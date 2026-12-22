@@ -14,7 +14,7 @@ const props = defineProps<{ class?: HTMLAttributes["class"] }>()
 		:class="
 			cn(
 				'flex min-w-0 flex-col gap-2 text-sm',
-				'group-[.is-user]:ml-auto group-[.is-user]:max-w-[85%] group-[.is-user]:rounded-3xl group-[.is-user]:rounded-br-md group-[.is-user]:bg-secondary group-[.is-user]:px-4 group-[.is-user]:py-2.5',
+				'group-[.is-user]:ml-auto group-[.is-user]:max-w-[85%] group-[.is-user]:rounded-xl group-[.is-user]:bg-secondary group-[.is-user]:px-4 group-[.is-user]:py-2.5',
 				'group-[.is-assistant]:flex-1',
 				props.class,
 			)

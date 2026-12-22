@@ -69,7 +69,7 @@ defineExpose({ clear, focus })
 				@escape="onEscape"
 			/>
 			<!-- footer of the prompt block: provider on the left, send on the right, both under the text line -->
-			<InputGroupAddon align="block-end" class="items-center justify-between">
+			<InputGroupAddon align="block-end" class="items-center justify-between px-1.5 pb-1">
 				<ProviderPicker v-if="providers?.length" v-model="provider" :providers="providers" />
 				<span v-else></span>
 				<PromptInputSubmit

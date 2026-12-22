@@ -1,7 +1,7 @@
 /* Maps the shadcn-vue token names to the Compass tokens (styles/tokens.css, the only place with colour literals). */
 @theme inline {
-	--font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
-	--font-heading: "Onest Variable", ui-sans-serif, system-ui, sans-serif;
+	--font-sans: "InterVar", ui-sans-serif, system-ui, sans-serif;
+	--font-heading: "InterVar", ui-sans-serif, system-ui, sans-serif;
 	--color-background: var(--cp-bg);
 	--color-foreground: var(--cp-text);
 	--color-card: var(--cp-bg);
@@ -20,7 +20,7 @@
 	--color-success: var(--cp-success);
 	--color-border: var(--cp-line);
 	--color-input: var(--cp-line);
-	--color-ring: var(--cp-sky);
+	--color-ring: var(--cp-subtle);
 	--color-sidebar: var(--cp-canvas);
 	--color-sidebar-foreground: var(--cp-text);
 	--color-sidebar-primary: var(--cp-accent);
@@ -28,7 +28,7 @@
 	--color-sidebar-accent: var(--cp-hover);
 	--color-sidebar-accent-foreground: var(--cp-text-strong);
 	--color-sidebar-border: var(--cp-line);
-	--color-sidebar-ring: var(--cp-sky);
+	--color-sidebar-ring: var(--cp-subtle);
 	/* the Compass names stay usable in shared components (brand, kai) */
 	--color-cp-bg: var(--cp-bg);
 	--color-cp-bg-deep: var(--cp-bg-deep);
@@ -62,7 +62,7 @@
 
 :root,
 :host {
-	--radius: 0.75rem;
+	--radius: 0.5rem;
 }
 
 /* AI Elements "Shimmer": a moving band over the text while something runs. Plain CSS, no animation library. */

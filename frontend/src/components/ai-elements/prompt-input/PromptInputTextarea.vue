@@ -43,7 +43,7 @@ defineExpose({ fit, focus: () => box.value?.$el.focus() })
 		:disabled="disabled"
 		:placeholder="placeholder"
 		:aria-label="label"
-		class="max-h-48 min-h-10 px-4 text-sm"
+		class="max-h-48 min-h-9 px-2.5 text-sm"
 		@input="fit"
 		@keydown="onKeydown"
 	/>

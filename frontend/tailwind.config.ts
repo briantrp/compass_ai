@@ -49,8 +49,8 @@ export default {
 			},
 			boxShadow: { cp: "var(--cp-shadow)", "cp-lg": "var(--cp-shadow-lg)" },
 			fontFamily: {
-				heading: ['"Onest Variable"', "ui-sans-serif", "system-ui", "sans-serif"],
-				body: ['"Figtree Variable"', "ui-sans-serif", "system-ui", "sans-serif"],
+				heading: ['"InterVar"', "ui-sans-serif", "system-ui", "sans-serif"],
+				body: ['"InterVar"', "ui-sans-serif", "system-ui", "sans-serif"],
 			},
 		},
 	},

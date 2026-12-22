@@ -4,14 +4,23 @@ import type { StreamState } from "@/api/stream"
 import { Skeleton } from "@/chat/ui/skeleton"
 import Conversation from "@/components/ai-elements/conversation/Conversation.vue"
 import ConversationScrollButton from "@/components/ai-elements/conversation/ConversationScrollButton.vue"
+import type { ActionItem } from "@/types/actions"
 import type { MessageItem } from "@/types/chat"
 import type { LoadState } from "@/types/state"
 import { transportLang } from "@/api/transport"
+import ActionCard from "./ActionCard.vue"
 import ChatMessage from "./ChatMessage.vue"
 import DayCheckpoint from "./DayCheckpoint.vue"
 
-const props = defineProps<{ messages: MessageItem[]; stream: StreamState; state: LoadState }>()
-const emit = defineEmits<{ retry: []; source: [n: number] }>()
+const props = defineProps<{ messages: MessageItem[]; stream: StreamState; state: LoadState; actions?: ActionItem[] }>()
+const emit = defineEmits<{ retry: []; source: [n: number]; action: [action: ActionItem] }>()
+
+// a card sits under the answer that proposed it; one whose message is not loaded goes to the end
+const actionsOf = (message: string) => (props.actions ?? []).filter((a) => a.message === message)
+const unplaced = computed(() => {
+	const names = new Set(props.messages.map((m) => m.name))
+	return (props.actions ?? []).filter((a) => !names.has(a.message))
+})
 
 // the stream belongs to the last message while an answer runs
 const liveName = computed(() => {
@@ -30,7 +39,7 @@ function startsDay(index: number): boolean {
 	const message = props.messages[index]
 	return !!message && manyDays.value && (index === 0 || day(props.messages[index - 1]!) !== day(message))
 }
-const signal = computed(() => [props.messages.length, props.stream])
+const signal = computed(() => [props.messages.length, props.stream, props.actions?.length])
 </script>
 
 <template>
@@ -47,7 +56,13 @@ const signal = computed(() => [props.messages.length, props.stream])
 					@retry="emit('retry')"
 					@source="emit('source', $event)"
 				/>
+				<div v-if="actionsOf(message.name).length" class="px-4">
+					<ActionCard v-for="action in actionsOf(message.name)" :key="action.name" :action="action" @updated="emit('action', $event)" />
+				</div>
 			</template>
+			<div v-if="unplaced.length" class="px-4">
+				<ActionCard v-for="action in unplaced" :key="action.name" :action="action" @updated="emit('action', $event)" />
+			</div>
 		</template>
 		<template #overlay><ConversationScrollButton /></template>
 	</Conversation>
