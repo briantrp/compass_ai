@@ -74,7 +74,11 @@ export interface SettingsDoc extends DocBase {
 	chat_provider: string | null
 	embedding_provider: string | null
 	retention_days: number
+	audit_retention_days: number
 	daily_token_limit: number
+	redact_payment_cards?: Flag
+	redact_ibans?: Flag
+	write_actions_enabled?: Flag
 	apps: AppAccessRow[]
 	summary_doctypes: SummaryRow[]
 	field_blocks: FieldBlockRow[]
@@ -141,12 +145,31 @@ export interface ReindexStatus {
 	index_signature: string | null
 }
 
+export interface AuditEventRow {
+	name: string
+	action: string
+	entity: string
+	entity_id: string
+	user: string
+	timestamp: string
+	details: Record<string, unknown>
+}
+
+/** Empty string: not filtered. Dates are YYYY-MM-DD, both inclusive. */
+export interface AuditFilters {
+	action: string
+	user: string
+	entity: string
+	from_date: string
+	to_date: string
+}
+
 export type Period = "today" | "7d" | "30d"
 
 export interface OpsData {
-	vector_available: boolean
 	rag_state: string
-	providers: { provider: string; kind: string; last_test_ok: boolean; errors_today: number; errors_period: number }[]
+	/** `last_test_ok` null: not tested since the last change. `kind` empty: the provider was deleted. */
+	providers: { provider: string; kind: string; last_test_ok: boolean | null; errors_today: number; errors_period: number }[]
 	tools: { tool: string; errors_today: number; errors_period: number }[]
 	index: {
 		app: string

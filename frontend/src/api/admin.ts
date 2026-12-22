@@ -5,6 +5,9 @@ import {
 	parseDoc,
 	type SettingsDoc,
 	type AppInfo,
+	type AuditFilters,
+	type AuditEventRow,
+	type Page,
 	type OpsData,
 	type Period,
 	type ReindexStatus,
@@ -39,10 +42,10 @@ export async function getReindexStatus(): Promise<ApiResult<ReindexStatus>> {
 	return { ok: true, data: { rag_state: result.data.rag_state, index_signature: result.data.index_signature } }
 }
 
-export function reindex(args: { signature: string }): Promise<ApiResult<{ rag_state: string }>> {
-	return callMethod<{ rag_state: string }>(`${BASE}.confirm_reindex`, { signature: args.signature }, {
+export function reindex(args: { signature: string }): Promise<ApiResult<{ ok: true }>> {
+	return callMethod<{ ok: true }>(`${BASE}.confirm_reindex`, { signature: args.signature }, {
 		http: "POST",
-		parse: (raw) => (isObj(raw) && typeof raw.rag_state === "string" ? { rag_state: raw.rag_state } : null),
+		parse: (raw) => (isObj(raw) && raw.ok === true ? { ok: true } : null),
 	})
 }
 
@@ -66,5 +69,15 @@ export function listToolsSkills(): Promise<ApiResult<ToolInfo[]>> {
 	return callMethod(`${BASE}.list_tools_skills`, {}, {
 		http: "GET",
 		parse: (raw) => (isObj(raw) && Array.isArray(raw.items) ? (raw.items as ToolInfo[]) : null),
+	})
+}
+
+export function listAuditEvents(filters: AuditFilters, start: number): Promise<ApiResult<Page<AuditEventRow>>> {
+	return callMethod(`${BASE}.list_audit_events`, { ...filters, start }, {
+		http: "GET",
+		parse: (raw) =>
+			isObj(raw) && Array.isArray(raw.items)
+				? { items: raw.items as AuditEventRow[], hasMore: raw.has_more === true }
+				: null,
 	})
 }

@@ -128,6 +128,8 @@ export interface SendResult {
 	job_id: string
 	/** What the server made of the page context: ok, not_permitted, not_found or none. */
 	context_status: string
+	/** Kinds the server redacted before it stored the question; missing when it stored the text as sent. */
+	redacted?: string[]
 }
 
 function parseSendResult(raw: unknown): SendResult | null {
@@ -136,7 +138,14 @@ function parseSendResult(raw: unknown): SendResult | null {
 	if (!isStr(conversation) || !isStr(user_message) || !isStr(assistant_message) || !isStr(job_id)) {
 		return null
 	}
-	return { conversation, user_message, assistant_message, job_id, context_status: isStr(raw.context_status) ? raw.context_status : "none" }
+	return {
+		conversation,
+		user_message,
+		assistant_message,
+		job_id,
+		context_status: isStr(raw.context_status) ? raw.context_status : "none",
+		...(Array.isArray(raw.redacted) ? { redacted: raw.redacted.filter(isStr) } : {}),
+	}
 }
 
 export function sendMessage(args: {

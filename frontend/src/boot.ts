@@ -86,6 +86,8 @@ export function parseBootData(raw: unknown): BootData | null {
 		summary_blocked_doctypes,
 		limit: limit.value,
 		chat_providers: parseChatProviders(raw.chat_providers),
+		// only a hint for the card: without it the server still refuses the approval
+		writes_enabled: raw.writes_enabled !== false,
 	}
 }
 

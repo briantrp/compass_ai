@@ -10,7 +10,7 @@ import {
 	type StreamEvent,
 	type StreamState,
 } from "@/api/stream"
-import { useChatStore } from "@/stores/chat"
+import { titleOf, useChatStore } from "@/stores/chat"
 
 export interface StreamContext {
 	doctype: string
@@ -165,7 +165,8 @@ export function useChatStream(options: ChatStreamOptions) {
 		activeMessage.value = result.data.assistant_message
 		reset({ status: "waiting" })
 		if (created) {
-			store.adopt(result.data.conversation, text.slice(0, 60))
+			// a redacted question: the raw text must not become the title, the store takes it from the stored one
+			store.adopt(result.data.conversation, result.data.redacted?.length ? null : titleOf(text))
 			options.onCreated?.(result.data.conversation, text)
 		}
 		// the first events can arrive before this call returns: the stored state settles it

@@ -1,3 +1,5 @@
+import type { ActionItem } from "@/types/actions"
+import { parseAction } from "./actions"
 import { isErrorKind, isObj, parseSources } from "./chat"
 import { REASONS, type ErrorKind, type Reason, type SourceItem } from "@/types/chat"
 
@@ -28,6 +30,7 @@ export type StreamEvent =
 	| (Base & { type: "confirm_request"; call_id: string; name: string; summary: string })
 	| (Base & { type: "confirm_result"; call_id: string; approved: boolean })
 	| (Base & { type: "sources"; sources: SourceItem[] })
+	| (Base & { type: "action"; action: ActionItem })
 	| (Base & { type: "notice"; code: string })
 	| (Base & { type: "done"; reason: Reason })
 	| (Base & { type: "stopped" })
@@ -84,6 +87,10 @@ export function parseStreamEvent(raw: unknown): StreamEvent | null {
 		case "sources": {
 			const sources = parseSources(raw.sources)
 			return sources ? { ...base, type, sources } : null
+		}
+		case "action": {
+			const action = parseAction(raw.action)
+			return action ? { ...base, type, action } : null
 		}
 		case "notice":
 			return isStr(raw.code) ? { ...base, type, code: raw.code } : null
@@ -147,6 +154,9 @@ function reduce(state: StreamState, event: StreamEvent): StreamState {
 			}
 		case "sources":
 			return { ...cur, sources: event.sources }
+		// the card is kept by useActions; here the event only counts its seq
+		case "action":
+			return cur
 		case "notice":
 			return cur.notices.includes(event.code) ? cur : { ...cur, notices: [...cur.notices, event.code] }
 		case "done":

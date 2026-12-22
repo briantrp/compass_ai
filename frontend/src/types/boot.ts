@@ -22,6 +22,8 @@ export interface BootData {
 	limit: { used: number; max: number; resets_at: string } | null
 	/** Active chat providers the user may pick (the list is empty without a working provider). */
 	chat_providers: { name: string; label: string; model: string }[]
+	/** Compass and its write switch are on: proposals can be approved. */
+	writes_enabled: boolean
 }
 
 export interface BootTransport {

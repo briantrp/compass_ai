@@ -1,11 +1,16 @@
 import { defineStore } from "pinia"
 import { ref } from "vue"
 import { deleteConversation, getMessages, listConversations } from "@/api/chat"
+import { __ } from "@/i18n/translate"
 import type { ConversationItem, MessageItem } from "@/types/chat"
 import type { LoadState } from "@/types/state"
 
 export const LIST_PAGE = 20
 export const MESSAGE_PAGE = 50
+const TITLE_MAX_CHARS = 60
+
+/** Same cut as the server, which counts code points and not UTF-16 units. */
+export const titleOf = (question: string): string => [...question].slice(0, TITLE_MAX_CHARS).join("")
 
 export const useChatStore = defineStore("compass-chat", () => {
 	const conversations = ref<ConversationItem[]>([])
@@ -21,6 +26,16 @@ export const useChatStore = defineStore("compass-chat", () => {
 	}
 	// guards against a slow answer for a conversation the user already left
 	let messageToken = 0
+	// new conversations whose title waits for the stored question
+	const untitled = new Set<string>()
+
+	function titleFromStored(id: string): void {
+		const question = untitled.has(id) ? messages.value.find((m) => m.role === "user") : undefined
+		if (!question) return
+		untitled.delete(id)
+		const title = titleOf(question.content)
+		conversations.value = conversations.value.map((c) => (c.name === id ? { ...c, title } : c))
+	}
 
 	async function loadFirstPage(): Promise<void> {
 		listState.value = { status: "loading" }
@@ -64,6 +79,7 @@ export const useChatStore = defineStore("compass-chat", () => {
 		}
 		messages.value = [...result.data.items].reverse()
 		messageState.value = { status: "ready" }
+		titleFromStored(id)
 	}
 
 	function select(id: string | null): void {
@@ -73,14 +89,18 @@ export const useChatStore = defineStore("compass-chat", () => {
 		void refreshMessages()
 	}
 
-	/** Called after the first send created a conversation: keep the messages, add the row. */
-	function adopt(id: string, title: string): void {
+	/**
+	 * Called after the first send created a conversation: keep the messages, add the row.
+	 * Without a title the row gets a neutral one until the stored question is loaded.
+	 */
+	function adopt(id: string, title: string | null): void {
 		activeId.value = id
+		if (title === null) untitled.add(id)
 		if (!conversations.value.some((c) => c.name === id)) {
 			conversations.value = [
 				{
 					name: id,
-					title,
+					title: title ?? __("New conversation"),
 					last_message_at: new Date().toISOString(),
 					context_doctype: null,
 					context_name: null,
