@@ -5,7 +5,7 @@ from unittest.mock import patch
 import frappe
 from frappe.tests import IntegrationTestCase
 
-from compass_ai import boot, frontend_assets
+from compass_ai import app_access, boot, frontend_assets
 from compass_ai.tests.helpers import as_user, make_user
 
 ASSETS = frontend_assets.DeskAssets("/a/b.js", ("/a/b.css",), "/a/f.css", ())
@@ -27,6 +27,7 @@ class TestBootSession(IntegrationTestCase):
 		self.assertTrue(got["bubble_allowed"])
 		self.assertIsNone(got["limit"])
 		self.assertEqual(got["assets"]["bubble_js"], "/a/b.js")
+		self.assertEqual(got["records"], app_access.records_by_module())
 		self.assertEqual(denied, {"bubble_allowed": False})
 
 	def test_no_assets_means_no_bubble(self):

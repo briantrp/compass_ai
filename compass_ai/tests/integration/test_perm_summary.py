@@ -101,5 +101,6 @@ class TestPermSummary(IntegrationTestCase):
 		self.assertEqual(events[0]["user"], setup.user)
 		self.assertTrue(events[0]["after_commit"])
 		self.assertEqual(events[0]["event"], service.EVENT)
-		for key in ("room", "task_id", "doctype_room", "docname"):
+		self.assertEqual(events[0]["room"], f"user:{setup.user}")
+		for key in ("task_id", "doctype_room", "docname"):
 			self.assertNotIn(key, events[0])

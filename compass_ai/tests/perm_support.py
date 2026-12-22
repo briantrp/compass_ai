@@ -236,7 +236,7 @@ def settings_override(**values: Any) -> Iterator[None]:
 
 
 def tool_ctx(user: str) -> ToolContext:
-	return new_tool_context(user, "c", "m", field_access.blocks())
+	return new_tool_context(user, "c", "m", field_access.blocks(user))
 
 
 def fake_embedding_client() -> MagicMock:

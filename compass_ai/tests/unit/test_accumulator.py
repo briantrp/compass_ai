@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+
 from frappe.tests import UnitTestCase
 
 from compass_ai.chat.accumulator import Accumulator
@@ -40,6 +42,24 @@ class TestSummarize(UnitTestCase):
 		self.assertIn("password=***", out)
 		self.assertIn("My_Token=***", out)
 		self.assertLessEqual(len(summarize_arguments('{"a": "' + "y" * 500 + '"}' * 1)), 160)
+
+	def test_a_name_that_only_contains_a_secret_word_is_shown(self):
+		out = summarize_arguments('{"keyword": "invoice", "monkey": "a"}')
+		self.assertEqual(out, "keyword=invoice, monkey=a")
+
+	def test_secret_names_in_any_spelling_are_masked(self):
+		names = (
+			"api_key",
+			"apiKey",
+			"apikey",
+			"API_KEY",
+			"access_token",
+			"client-secret",
+			"passwords",
+			"key",
+		)
+		for name in names:
+			self.assertEqual(summarize_arguments(json.dumps({name: "v"})), f"{name}=***")
 
 	def test_invalid_gives_empty(self):
 		self.assertEqual(summarize_arguments("nope"), "")

@@ -155,12 +155,12 @@ class TestSearchRecords(ToolCase):
 
 	def test_keyword_uses_names_only(self):
 		hits = [{"name": self.p1_item, "doctype": ITEM, "content": "TOP SECRET CONTENT", "rank": 1.0}]
-		with patch("compass_ai.tools.records.global_search", return_value=hits) as gs:
+		with patch("compass_ai.tools.keyword.global_search", return_value=hits) as gs:
 			r, _ = run(USER_B, "search_records", {"doctype": ITEM, "text": "alpha & beta"})
 		self.assertNotIn("TOP SECRET", json.dumps(r.data))
 		self.assertEqual([x["name"] for x in r.data["rows"]], [self.p1_item])
 		self.assertNotIn("&", gs.call_args.kwargs["text"])
-		with patch("compass_ai.tools.records.global_search", return_value=[]):
+		with patch("compass_ai.tools.keyword.global_search", return_value=[]):
 			r, _ = run(USER_A, "search_records", {"doctype": ITEM, "text": "zzz"})
 		self.assertEqual(r.data["rows"], [])
 

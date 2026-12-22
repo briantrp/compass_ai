@@ -34,6 +34,11 @@ class TestAggregateRecords(MoreToolsCase):
 			{r[0]: r[2] for r in lines(result)}, {"Toolfix Party One": "5", "Toolfix Party Two": "1"}
 		)
 
+	def test_grouped_numbers_ask_for_a_chart_and_a_single_number_does_not(self):
+		grouped = agg(USER_A, function="sum", field="qty", group_by="customer")
+		self.assertIn("chart", grouped.data["display"])
+		self.assertNotIn("display", agg(USER_A).data)
+
 	def test_group_by_month_is_ascending(self):
 		result = agg(USER_A, function="count", group_by="posting_date")
 		self.assertEqual([r[0] for r in lines(result)], ["2026-11", "2026-12"])

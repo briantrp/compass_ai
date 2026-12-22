@@ -14,6 +14,7 @@ HOOKS = (
 	"compass_skills",
 	"compass_prompt_contributions",
 	"compass_audit_sinks",
+	"compass_action_decided",
 )
 ROOT = Path(__file__).resolve().parents[3]
 DOC = ROOT / "docs" / "architecture" / "extension-hooks.md"

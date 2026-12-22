@@ -37,6 +37,17 @@ class TestBoot(IntegrationTestCase):
 		self.assertFalse(norole.can_chat)
 		self.assertEqual(data.data_kinds, boot.DATA_KINDS)
 
+	def test_write_switch(self):
+		settings = frappe.get_cached_doc("Compass Settings")
+		for enabled, writes, expected in ((1, 1, True), (1, 0, False), (0, 1, False)):
+			with (
+				self.subTest(enabled=enabled, writes=writes),
+				patch.object(settings, "enabled", enabled),
+				patch.object(settings, "write_actions_enabled", writes),
+				patch("frappe.get_cached_doc", autospec=True, return_value=settings),
+			):
+				self.assertIs(boot.build_boot(A, with_limit=False).writes_enabled, expected)
+
 	def test_reads_settings_from_cache(self):
 		with (
 			patch("frappe.get_cached_doc", autospec=True, wraps=frappe.get_cached_doc) as cached,

@@ -5,23 +5,42 @@ import {
 	INITIAL_STATE,
 	errorKindFromResponse,
 	eventMatches,
+	recordsAllowed,
 	showAskButton,
 	showSummaryButton,
 	summaryReducer,
 } from "../../public/js/compass_forms_logic.mjs";
 
-const boot = { can_chat: true, ai_state: "active", summary_blocked_doctypes: ["User"], bubble_allowed: true };
+const records = { modules: { desk: true, sales_team: true, selling: false }, custom: true };
+const boot = { can_chat: true, ai_state: "active", summary_blocked_doctypes: ["User"], bubble_allowed: true, records };
+const desk = { module: "Desk" };
 
 test("T-US-04-1 summary button needs chat, active, doctype and a saved doc", () => {
-	assert.equal(showSummaryButton(boot, "ToDo", false), true);
-	assert.equal(showSummaryButton(boot, "ToDo", true), false);
-	assert.equal(showSummaryButton(boot, "User", false), false); // blocked
-	assert.equal(showSummaryButton(boot, "Customer", false), true); // everything else is on
-	assert.equal(showSummaryButton(boot, "Compass Skill", false), false);
-	assert.equal(showSummaryButton({ ...boot, can_chat: false }, "ToDo", false), false);
-	assert.equal(showSummaryButton({ ...boot, ai_state: "off_ai" }, "ToDo", false), false);
-	assert.equal(showSummaryButton(undefined, "ToDo", false), false);
-	assert.equal(showSummaryButton({ ...boot, summary_blocked_doctypes: undefined }, "ToDo", false), false);
+	assert.equal(showSummaryButton(boot, "ToDo", false, desk), true);
+	assert.equal(showSummaryButton(boot, "ToDo", true, desk), false);
+	assert.equal(showSummaryButton(boot, "User", false, desk), false); // blocked
+	assert.equal(showSummaryButton(boot, "Customer", false, desk), true); // everything else is on
+	assert.equal(showSummaryButton(boot, "Compass Skill", false, desk), false);
+	assert.equal(showSummaryButton({ ...boot, can_chat: false }, "ToDo", false, desk), false);
+	assert.equal(showSummaryButton({ ...boot, ai_state: "off_ai" }, "ToDo", false, desk), false);
+	assert.equal(showSummaryButton(undefined, "ToDo", false, desk), false);
+	assert.equal(showSummaryButton({ ...boot, summary_blocked_doctypes: undefined }, "ToDo", false, desk), false);
+});
+
+test("no summary button for an app whose records are off, or for a single", () => {
+	assert.equal(showSummaryButton(boot, "Quotation", false, { module: "Selling" }), false);
+	assert.equal(showSummaryButton(boot, "ToDo", false, { ...desk, issingle: 1 }), false);
+	assert.equal(showSummaryButton({ ...boot, records: undefined }, "ToDo", false, desk), false);
+	assert.equal(showSummaryButton(boot, "ToDo", false), false); // no meta: unknown is off
+});
+
+test("recordsAllowed follows the server rule", () => {
+	assert.equal(recordsAllowed(records, { module: "Sales-Team" }), true);
+	assert.equal(recordsAllowed(records, { module: "Selling", custom: 1 }), false); // known module wins
+	assert.equal(recordsAllowed(records, { module: "My Site", custom: 1 }), true);
+	assert.equal(recordsAllowed({ ...records, custom: false }, { module: "My Site", custom: 1 }), false);
+	assert.equal(recordsAllowed(records, { module: "My Site", custom: 0 }), false);
+	assert.equal(recordsAllowed(records, { module: "constructor" }), false);
 });
 
 test("T-US-03-1 ask button needs bubble_allowed", () => {

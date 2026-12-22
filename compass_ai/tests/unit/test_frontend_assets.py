@@ -101,8 +101,19 @@ class TestPageEntry(UnitTestCase):
 		for path in ("/compass/settings", "/compass/settings/general", "/compass/settings/skills/x"):
 			self.assertEqual(fa.page_entry(path), fa.MAIN_ENTRY)
 
+	def test_agents_use_the_bundle_of_the_settings_pages(self):
+		for path in ("/compass/agents", "/compass/agents/new"):
+			self.assertEqual(fa.page_entry(path), fa.MAIN_ENTRY)
+
 	def test_everything_else_is_chat(self):
-		for path in ("/compass", "/compass/chat", "/compass/chat/abc", "/compass/settingsfoo", "/compass/x"):
+		for path in (
+			"/compass",
+			"/compass/chat",
+			"/compass/chat/abc",
+			"/compass/settingsfoo",
+			"/compass/agentsfoo",
+			"/compass/x",
+		):
 			self.assertEqual(fa.page_entry(path), fa.CHAT_ENTRY)
 
 

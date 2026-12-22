@@ -21,6 +21,8 @@ class TestRetention(IntegrationTestCase):
 		make_user(OWNER, ("System Manager",))
 		frappe.db.delete("Compass Message")
 		frappe.db.delete("Compass Conversation")
+		# retention.run() commits, so usage rows of an earlier test run survive the rollback
+		frappe.db.delete("Compass Usage Day", {"user": OWNER})
 		setup_settings(30)
 
 	def test_cutoff_and_creation_fallback(self):

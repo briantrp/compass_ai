@@ -169,7 +169,7 @@ class TestPermConversations(IntegrationTestCase):
 		for kw in events:
 			self.assertEqual(kw["user"], self.actors.a)
 			self.assertNotIn("task_id", kw)
-			self.assertNotIn("room", kw)
+			self.assertEqual(kw["room"], f"user:{self.actors.a}")
 
 	def test_owner_job_check(self):  # T-PERM-03-7
 		conv = make_conv(self.actors.a, running=True)

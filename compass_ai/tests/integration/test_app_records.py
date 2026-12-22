@@ -141,6 +141,14 @@ class RecordsGateCase(IntegrationTestCase):
 		with self.assertRaises(frappe.DoesNotExistError):
 			app_access.app_records_allowed("Toolfix Nope")
 
+	def test_records_by_module_agrees_with_the_server_check(self):
+		for apps in (frozenset(), frozenset({"frappe"})):
+			with patch(APPS_ON, return_value=apps):
+				got = app_access.records_by_module()
+				self.assertEqual(got["modules"]["desk"], app_access.app_records_allowed("ToDo"))
+				self.assertEqual(got["custom"], "frappe" in apps)
+				self.assertTrue(got["modules"]["compass_ai"])
+
 	def test_custom_doctype_without_module_app_follows_frappe(self):
 		with patch("compass_ai.app_access.get_module_app", side_effect=frappe.DoesNotExistError):
 			self.assertEqual(app_access.app_of_doctype(ITEM), "frappe")  # test DocTypes are custom

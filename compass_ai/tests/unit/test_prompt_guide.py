@@ -12,7 +12,7 @@ from compass_ai.tools.builtin import BUILTIN_TOOLS
 
 ALL = frozenset(s.name for s in BUILTIN_TOOLS)
 KW = {"nonce": "n0nce000", "today": "2026-12-18", "tz": "Europe/Zurich", "lang": "de"}
-WORD_BUDGET = 450
+WORD_BUDGET = 540
 
 
 def mentioned(text: str) -> set[str]:
@@ -55,6 +55,16 @@ class TestToolGuide(UnitTestCase):
 		without = tool_guide({"search_records"}, False)
 		self.assertNotIn("aggregate_records", without)
 		self.assertIn("calculated", without)
+
+	def test_charts_are_offered_only_with_tools_that_deliver_data(self):
+		self.assertIn("`chart`", tool_guide(ALL, False))
+		self.assertNotIn("`chart`", tool_guide({"list_doctypes"}, False))
+
+	def test_evaluations_become_charts_and_record_lists_stay_tables(self):
+		guide = tool_guide(ALL, False)
+		self.assertIn("without being asked", guide)
+		self.assertIn("open or edit", guide)
+		self.assertIn("no chart", guide)
 
 	def test_no_tools_no_guide(self):
 		self.assertEqual(tool_guide(set(), True), "")

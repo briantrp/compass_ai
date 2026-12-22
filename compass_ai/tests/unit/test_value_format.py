@@ -35,19 +35,14 @@ class TestFormatForModel(UnitTestCase):
 	def test_frappe_formatter_gets_the_field_definition(self):
 		doc = frappe._dict(doctype="X", name="1", currency="CHF")
 		field = _meta("amount", "Currency", "currency", "2")
-		with (
-			patch.object(value_format, "get_field_currency", autospec=True, return_value="CHF"),
-			patch.object(value_format, "format_value", autospec=True, return_value="CHF 1'234.50") as fv,
-		):
+		with patch.object(value_format, "fmt_money", autospec=True, return_value="CHF 1'234.50") as money:
 			self.assertEqual(value_format.format_for_model(1234.5, field, doc), "CHF 1'234.50")
-		df = fv.call_args.args[1]
-		self.assertEqual((df.fieldtype, df.options, df.precision), ("Currency", "currency", "2"))
+		self.assertEqual(money.call_args.kwargs, {"precision": 2, "currency": "CHF"})
 
 	def test_hidden_currency_field_gives_number_without_symbol(self):
 		doc = frappe._dict(doctype="X", name="1")
-		field = _meta("amount", "Currency", "currency")
+		field = _meta("amount", "Currency", "currency", "2")
 		with (
-			patch.object(value_format, "get_field_currency", autospec=True, return_value=None),
 			patch.object(value_format, "format_value", autospec=True) as fv,
 			patch.object(value_format, "fmt_money", autospec=True, return_value="1,234.50") as money,
 		):
@@ -63,26 +58,22 @@ class TestFormatForModel(UnitTestCase):
 
 class TestCleanRowsFormatting(UnitTestCase):
 	def test_shown_limits_output_and_raw_lists_amounts(self):
-		fmetas = (_meta("amount", "Currency", "currency"), _meta("currency", "Data"))
+		fmetas = (_meta("amount", "Currency", "currency", "2"), _meta("currency", "Data"))
 		rows = [{"name": "A", "amount": 10.5, "currency": "CHF"}]
-		with patch.object(value_format, "format_value", autospec=True, return_value="CHF 10.50"):
-			with patch.object(value_format, "get_field_currency", autospec=True, return_value="CHF"):
-				out = clean_rows(rows, fmetas, "u", "X", frozenset({"name", "amount"}))
+		with patch.object(value_format, "fmt_money", autospec=True, return_value="CHF 10.50"):
+			out = clean_rows(rows, fmetas, "u", "X", frozenset({"name", "amount"}))
 		self.assertEqual(out, [{"name": "A", "amount": "CHF 10.50", "_raw": {"amount": 10.5}}])
 
 
 class TestCurrencyFallback(UnitTestCase):
 	def setUp(self):
-		self.field = _meta("outstanding", "Currency", "party_account_currency")
+		self.field = _meta("outstanding", "Currency", "party_account_currency", "2")
 		self.doc = frappe._dict(
 			doctype="X", name="1", party_account_currency="", currency="CHF", company="Acme"
 		)
 
 	def _format(self, doc, readable):
-		with (
-			patch.object(value_format, "get_field_currency", autospec=True, return_value=None),
-			patch.object(value_format, "fmt_money", autospec=True, return_value="x") as money,
-		):
+		with patch.object(value_format, "fmt_money", autospec=True, return_value="x") as money:
 			value_format.format_for_model(10.0, self.field, doc, frozenset(readable))
 		return money.call_args.kwargs.get("currency")
 
@@ -102,6 +93,21 @@ class TestCurrencyFallback(UnitTestCase):
 	def test_child_row_uses_parent(self):
 		row = frappe._dict(doctype="Line", name="2", parent_doc=self.doc)
 		self.assertEqual(self._format(row, {"currency"}), "CHF")
+
+	def test_withheld_parent_currency_is_not_read_from_the_database(self):
+		parent = frappe._dict(doctype="X", name="1", party_account_currency=None)
+		for row in (
+			frappe._dict(doctype="Line", parenttype="X", parent="1", parent_doc=parent),
+			frappe._dict(doctype="Line", parenttype="X", parent="1"),
+		):
+			with patch.object(value_format.frappe, "db", autospec=True) as db:
+				self.assertIsNone(self._format(row, set()))
+			db.get_value.assert_not_called()
+
+	def test_parent_in_memory_gives_the_currency_of_a_row(self):
+		parent = frappe._dict(doctype="X", name="1", party_account_currency="EUR")
+		row = frappe._dict(doctype="Line", parenttype="X", parent="1", parent_doc=parent)
+		self.assertEqual(self._format(row, set()), "EUR")
 
 	def test_fallback_fields(self):
 		self.assertEqual(value_format.currency_fallback_fields(self.field), ("currency", "company"))
