@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import frappe
 
+from compass_ai import restrictions
 from compass_ai.app_access import app_records_allowed, require_app_records
 from compass_ai.constants import FIELD_VALUE_MAX_CHARS, MAX_CHILD_ROWS
 from compass_ai.field_rules import (
@@ -21,10 +22,12 @@ from compass_ai.types import Chunk
 from compass_ai.value_format import FORMATTED_TYPES, currency_raw, format_for_model
 
 
-def blocks() -> frozenset[tuple[str, str]]:
-	"""Admin block list as (doctype, fieldname). Configuration only, never returned to a user."""
+def blocks(user: str = "") -> frozenset[tuple[str, str]]:
+	"""Admin block list as (doctype, fieldname), plus the fields restricted for `user` if one is named.
+	Configuration only, never returned to a user."""
 	settings = frappe.get_cached_doc("Compass Settings")
-	return frozenset((row.document_type, row.fieldname) for row in settings.get("field_blocks") or [])
+	everyone = frozenset((row.document_type, row.fieldname) for row in settings.get("field_blocks") or [])
+	return everyone | restrictions.denied_pairs(user) if user else everyone
 
 
 def _field_metas(doctype: str, masked: frozenset[str] | None = None) -> tuple[FieldMeta, ...]:
@@ -57,7 +60,7 @@ def readable_fields(doctype: str, user: str, parenttype: str | None = None) -> t
 	permitted |= {df.fieldname for df in meta.get_table_fields() if (df.permlevel or 0) in levels}
 	masked = frozenset(df.fieldname for df in meta.get_masked_fields(parenttype=parenttype))
 	metas = _field_metas(doctype, masked)
-	return select_readable(metas, permitted, _blocked_for(doctype, blocks()))
+	return select_readable(metas, permitted, _blocked_for(doctype, blocks(user)))
 
 
 def _link_allowed(target: str, value: str, user: str, memo: dict[tuple[str, str], bool]) -> bool:
@@ -89,6 +92,19 @@ def _value(
 	return FieldValue(f.fieldname, f.label, f.fieldtype, text) if text else None
 
 
+def _withhold(doc, doctype: str, user: str) -> None:
+	"""Empty the blocked and restricted values of this copy, so nothing derived from them (a currency
+	symbol, the target of a dynamic link) reaches the model either."""
+	closed = blocks(user)
+	for fieldname in _blocked_for(doctype, closed):
+		doc.set(fieldname, [] if isinstance(doc.get(fieldname), list) else None)
+	for table in frappe.get_meta(doctype).get_table_fields():
+		denied = _blocked_for(table.options, closed)
+		for row in doc.get(table.fieldname) or []:
+			for fieldname in denied:
+				row.set(fieldname, None)
+
+
 def snapshot(doctype: str, name: str, user: str, memo: dict[tuple[str, str], bool] | None = None) -> Snapshot:
 	"""Readable view of one document for `user`. Raises if the user may not read it."""
 	# masks and permlevel access in Frappe hang on the session, so the caller must run as the user
@@ -99,6 +115,7 @@ def snapshot(doctype: str, name: str, user: str, memo: dict[tuple[str, str], boo
 	doc = frappe.get_doc(doctype, name)
 	doc.check_permission("read")
 	doc = doc.copy_with_fieldlevel_read_permissions()
+	_withhold(doc, doctype, user)
 	fields: list[FieldValue] = []
 	tables: list[TableValue] = []
 	own = readable_fields(doctype, user)
@@ -143,24 +160,30 @@ def as_text(snap: Snapshot) -> str:
 	return "\n".join(lines)
 
 
+def _indexable_tables(doctype: str, all_blocks: frozenset[tuple[str, str]]) -> dict[str, str]:
+	"""Table field to child DocType. A blocked, hidden or higher-level table closes all of its rows."""
+	metas = _field_metas(doctype)
+	level_zero = {f.fieldname for f in metas if f.permlevel == 0}
+	open_fields = select_readable(metas, level_zero, _blocked_for(doctype, all_blocks))
+	return {f.fieldname: f.options for f in open_fields if f.fieldtype == "Table"}
+
+
 def indexable_texts(doc) -> list[tuple[str, str]]:
 	"""(path, text) for the index. System context: permlevel 0 only, mask taken from the field definition."""
 	all_blocks = blocks()
 	out: list[tuple[str, str]] = []
-	meta = frappe.get_meta(doc.doctype)
 	blocked = _blocked_for(doc.doctype, all_blocks)
 	for f in select_indexable(_field_metas(doc.doctype), blocked):
 		text = clean_value(doc.get(f.fieldname), f.fieldtype, None)
 		if text:
 			out.append((f.fieldname, text))
-	for table in meta.get_table_fields():
-		child_blocked = _blocked_for(table.options, all_blocks)
-		child_fields = select_indexable(_field_metas(table.options), child_blocked)
-		for idx, row in enumerate((doc.get(table.fieldname) or [])[:MAX_CHILD_ROWS], start=1):
+	for table, child in _indexable_tables(doc.doctype, all_blocks).items():
+		child_fields = select_indexable(_field_metas(child), _blocked_for(child, all_blocks))
+		for idx, row in enumerate((doc.get(table) or [])[:MAX_CHILD_ROWS], start=1):
 			for f in child_fields:
 				text = clean_value(row.get(f.fieldname), f.fieldtype, None)
 				if text:
-					out.append((f"{table.fieldname}.{idx}.{f.fieldname}", text))
+					out.append((f"{table}.{idx}.{f.fieldname}", text))
 	return out
 
 
@@ -182,7 +205,5 @@ def chunk_still_allowed(chunk: Chunk, blocks: frozenset[tuple[str, str]], apps: 
 		return False
 	if path.kind == "field":
 		return _field_still_ok(chunk.doctype, path.fieldname, blocks)
-	table = next(
-		(t for t in frappe.get_meta(chunk.doctype).get_table_fields() if t.fieldname == path.table), None
-	)
-	return table is not None and _field_still_ok(table.options, path.fieldname, blocks)
+	child = _indexable_tables(chunk.doctype, blocks).get(path.table)
+	return child is not None and _field_still_ok(child, path.fieldname, blocks)
