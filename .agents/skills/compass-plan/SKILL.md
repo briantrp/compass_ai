@@ -29,7 +29,7 @@ Goal: a short, reviewable plan the user approves before code is written.
 - Whitelisted methods with their permission check and HTTP method.
 - Realtime events and background jobs.
 - Patches and fixtures needed for install and upgrade; behaviour on a site without optional parts (no vectors, no embedding model).
-- Open-core split: what is core, what is Enterprise, which hook connects them.
+- Extension seam: what is in Compass, what a consumer app adds, which hook connects them.
 - Data leaving the instance and where it goes.
 
 ## Output rules

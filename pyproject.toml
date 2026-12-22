@@ -4,11 +4,13 @@ authors = [{ name = "Infometis AG", email = "dev@infometis.invalid" }]
 description = "AI platform for Frappe: bring your own model, search, tools and skills."
 requires-python = ">=3.10"
 readme = "README.md"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE", "THIRD-PARTY-NOTICES.md"]
 dynamic = ["version"]
 dependencies = []
 
 [build-system]
-requires = ["flit_core >=3.4,<4"]
+requires = ["flit_core >=3.11,<4"]
 build-backend = "flit_core.buildapi"
 
 [tool.bench.frappe-dependencies]

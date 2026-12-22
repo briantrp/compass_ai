@@ -5,19 +5,19 @@ Detailed Frappe rules: `.agents/skills/compass-frappe-rules/SKILL.md`.
 
 ## What this is
 
-**Compass for Frappe** (package `compass_ai`) is an open-core AI platform app for Frappe/ERPNext. It serves *all* installed Frappe apps.
+**Compass for Frappe** (package `compass_ai`) is an open source AI platform app for Frappe/ERPNext. It serves *all* installed Frappe apps.
 
 - Pillars: BYOLLM (any OpenAI-compatible provider), RAG, MCP, Skills, Agents, admin UI.
 - The chat persona is **Kai**.
-- Open core (this repo, AGPL-3.0 intended, license not yet final) plus a separate private paid app `compass_enterprise` (governance, MCP server, audit, limits).
+- Everything is open source in this repo under one license (AGPL-3.0, text in `LICENSE`). There is no Enterprise or paid edition.
 - Other apps (e.g. `lizenzverwaltung`) are **consumers**: they plug tools, knowledge sources, skills and prompt text into Compass through hooks. Compass never imports a consumer.
 
-Status: early development, app skeleton only. Work follows `docs/plans/<slug>/`.
+Status: in development, no release, no security review. Phase 1 (chat, read-only tools, RAG, skills, summaries, settings) and phase 2 (write tools with approval, restrictions, redaction, audit log, scheduled agents) are written and have automated tests. MCP is planned, not built. The README lists what exists and what does not. Work follows `docs/plans/<slug>/`.
 
 ## Architecture principles
 
-1. **User permissions are never bypassed.** Every tool call and every RAG hit runs as, or is filtered for, the logged-in user. This basic enforcement lives in the open core and is never a paid feature.
-2. **Extension seams in the core, features in the extensions.** The core exposes hooks for: tool registration, a pre-tool-call policy check, knowledge sources, system-prompt contributions, skills. `compass_enterprise` plugs in there and never patches core files.
+1. **User permissions are never bypassed.** Every tool call and every RAG hit runs as, or is filtered for, the logged-in user. This enforcement lives in the core and cannot be switched off.
+2. **Extension seams in the core.** The core exposes hooks for: tool registration, a pre-tool-call policy check, knowledge sources, system-prompt contributions, skills. Other apps plug in there and never patch core files.
 3. **Per-app control.** An admin decides per installed Frappe app whether its data may enter RAG and which tools are offered.
 4. **No provider lock-in.** Chat, embedding and re-ranking are separate slots, each with its own provider setting.
 5. **Core works without optional parts.** No vector support, no embedding model, no MCP: the chat still runs, the feature is off and says so.
