@@ -27,6 +27,7 @@ All of them only read, and all are switched on by default. An administrator can 
 - It runs as the asking user. Role rules, User Permissions, sharing and field levels apply.
 - The per-app switch "Kai may read records of this app" applies, also to Administrator. A closed app answers like an unknown DocType.
 - Fields on the admin block list and Password fields never appear.
+- Restrictions per role apply: a denied tool is not offered and is refused, a denied field behaves like a blocked field for that user.
 - Numbers, money, dates and times come formatted as the site shows them. Amounts carry a `_raw` number (or a `raw` column) for calculation.
 - Results are bounded: 20 rows, 8,000 characters, 2,000 characters per field value. `describe_doctype`, `aggregate_records` and `run_report` return a text table that they cut themselves (6,000 characters), because a list would be cut at 20 rows.
 - A refused call returns `not_found_or_denied`. The model cannot tell a missing document from a forbidden one.
@@ -126,11 +127,11 @@ def open_licenses(ctx, args: dict) -> dict:
 1. **Read only.** A handler never writes. Compass runs it inside `frappe.db.read_only()`, which stops database writes only. Do not open network connections, write files or write to the cache.
 2. **Permissions.** Read through `frappe.get_list`, `frappe.get_doc(...).check_permission("read")` or `frappe.has_permission`. Never use `frappe.get_all` for user data, never pass `ignore_permissions=True`, never use SQL built from strings. Raise `frappe.PermissionError` or `frappe.DoesNotExistError` to refuse. Compass turns both into the same answer.
 3. **App gate.** If your tool reads documents of an app, check `compass_ai.app_access.require_app_records(doctype)` first. It raises `PermissionError` when the admin has not opened that app for Kai. Your own DocTypes are in your app, so the switch of your app decides.
-4. **Fields.** Do not return fields the user may not read. `compass_ai.field_access.readable_fields(doctype, user)` returns them (field levels, block list, no Password). Using `frappe.get_list` with an explicit field list is not enough on its own.
+4. **Fields.** Do not return fields the user may not read. `compass_ai.field_access.readable_fields(doctype, user)` returns them (field levels, block list, restrictions per role, no Password). `ctx.blocks` holds the block list plus the fields restricted for the user, as `(doctype, fieldname)`. Using `frappe.get_list` with an explicit field list is not enough on its own.
 5. **Numbers.** Return amounts as the site shows them (`frappe.utils.fmt_money`, `frappe.utils.formatters.format_value`) and the plain number next to it.
 6. **Size.** Return at most 20 rows. Compass cuts the rest and marks the result as truncated.
 7. **Text is data.** Never return text that tells the model what to do. Document content in a result is wrapped as untrusted data.
 8. **Start switched off.** A hook tool is off until an administrator switches it on under Settings, Tools. A broken entry (wrong name, missing key, duplicate) is skipped with a warning in the log.
-9. **Policies.** An administrator or `compass_enterprise` can refuse a call with `compass_tool_policies`. Your tool does not need to know.
+9. **Policies.** An administrator or another app can refuse a call with `compass_tool_policies`. Your tool does not need to know.
 
 To check the result, open Compass settings, Tools. The registry lists your tool with its app and state. Then ask Kai a question that needs it.

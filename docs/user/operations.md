@@ -2,7 +2,11 @@
 
 ## Operations view
 
-The admin method `ops_overview` returns usage counters per day and the index state. It is available to `Compass Admin`. The page in the browser is planned. The state of search (`rag_state`) is stored in `Compass Settings`: `off`, `unavailable`, `needs_reindex`, `reindexing` or `ready`.
+The page `/compass/settings/ops` shows, for today, the last 7 days or the last 30 days: token usage and errors per day, the errors of each provider and tool (today and in the period), and the open and failed documents of the search index. It needs the role `Compass Admin`. The admin method `ops_overview` returns the same counters for up to 90 days, including the cost.
+
+The column `Last test` shows `Works`, `Failed` or `Not tested`. A provider counts as not tested until you test it again after a change to its connection. A deleted provider stays in the list without a test result while it has usage in the period. Tools appear only if they had an error in the period.
+
+If the search index needs a rebuild, the page `/compass/settings/apps` says so and asks you to confirm it. The state of search (`rag_state`) is stored in `Compass Settings`: `off`, `unavailable`, `needs_reindex`, `reindexing` or `ready`.
 
 ## Logs
 

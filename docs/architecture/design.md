@@ -8,61 +8,40 @@ The colors follow the public product page of ServiceNow AI Agents, measured as c
 
 The ServiceNow font ("ServiceNow Sans") is a proprietary, self-hosted font. It is not used here.
 
-## Color tokens (measured)
+## Look
 
-| Variable | Value | Use |
-|---|---|---|
-| `--cp-bg` | `#032D42` | Main dark surface |
-| `--cp-bg-deep` | `#021C29` | Deeper surface, overlays at 75% opacity |
-| `--cp-accent` | `#62D84E` | Primary button, highlights, headline accent |
-| `--cp-teal` | `#23C2CE` | Secondary accent, gradient end |
-| `--cp-blue` | `#5A7AFF` | Gradient start for borders |
-| `--cp-sky` | `#52B8FF` | Glow accent |
-| `--cp-text` | `#D7E0E6` | Body text on dark |
-| `--cp-text-strong` | `#FFFFFF` | Headings on dark |
-| `--cp-on-accent` | `#032D42` | Text on the green button |
-| `--cp-secondary-bg` | `#FFFFFF` | Secondary button |
-| `--cp-secondary-text` | `#1D1D1D` | Text on the secondary button |
-| `--cp-success-on-dark` | `#30EB23` | Success text on dark |
+The app follows Frappe UI: neutral greys, a near black primary button, Inter, small radii. The brand colour is only
+on Kai. The chat keeps shadcn-vue and AI Elements as components; only tokens and classes changed.
 
-## Gradients (measured)
+## Color tokens
 
-- Surface glow: `radial-gradient(100% 166.24% at 100% 100%, rgba(98,216,78,0.13) 0%, rgba(35,194,206,0.10) 33.88%, rgba(35,194,206,0) 66.37%)`
-- Border: `linear-gradient(to right, #5A7AFF, #24C2CE)`
-- Glow spots: `radial-gradient(circle at 20% 30%, #63DF4E, transparent 15%)` and `radial-gradient(circle at 20% 30%, #52B8FF, transparent 20%)`
+The values live in `frontend/src/styles/tokens.css`, the only file with colour literals.
 
-## Shape
+| Variable | Light | Dark | Use |
+|---|---|---|---|
+| `--cp-bg` | `#FFFFFF` | `#171717` | Surface |
+| `--cp-canvas` | `#F8F8F8` | `#0F0F0F` | Behind the surface, table head |
+| `--cp-line` | `#EDEDED` | `#2B2B2B` | Borders |
+| `--cp-text` | `#383838` | `#D4D4D4` | Body text |
+| `--cp-text-strong` | `#171717` | `#F8F8F8` | Headings |
+| `--cp-subtle` | `#6E6E6E` | `#999999` | Quiet text |
+| `--cp-accent` | `#171717` | `#F3F3F3` | Primary button |
+| `--cp-on-accent` | `#FFFFFF` | `#171717` | Text on the primary button |
 
-- Primary and secondary buttons are pills: radius `500px` (primary), `100px` (secondary).
-- Letter spacing of headings: `-0.01em`. Line height: headings `1.1`, body `1.5`.
+Contrast has not been measured with a tool.
 
-## Light mode (derived, not measured)
+## Shape and type
 
-The Frappe Desk is light by default, so the chat and admin pages need a light variant. These values are my proposal and are not taken from ServiceNow.
-
-| Variable | Value |
-|---|---|
-| `--cp-bg` | `#FFFFFF` |
-| `--cp-bg-deep` | `#F3F6F8` |
-| `--cp-text` | `#032D42` |
-| `--cp-text-strong` | `#021C29` |
-| accent, teal, blue | unchanged, button text stays `#032D42` |
-
-Contrast has not been checked. Check text on green and text on teal before use (WCAG AA, 4.5:1).
-
-## Typography
-
-Proposed: **Onest** for headings, **Figtree** or Onest for body text. Chosen by visual comparison with the ServiceNow headline, not by measurement. Both are open fonts (OFL, license text not yet read). Ship the font files with the app (self-hosted), never load them from a third-party server.
-
-Frappe itself uses Inter. Pages of this app that sit inside the Desk keep Inter for dense tables and forms. Onest applies to the chat, the Compass admin pages and marketing surfaces.
+- Radius `0.5rem`; the chat input and message bubbles one step larger.
+- Font: Inter, shipped by `frappe-ui`, self-hosted (OFL). Never loaded from a third-party server.
+- Charts use a fixed palette, blue first.
 
 ## Kai, the chat persona
 
-Avatar from `dotfaces`, variant `flat`, with states `idle`, `thinking`, `speaking`. Background color: `--cp-accent` or `--cp-teal`. Final choice of variant and colors is part of the UI plan.
+Avatar from `dotfaces`, variant `flat`, with states `idle`, `thinking`, `speaking`. Background color: `--cp-kai-body`. Final choice of variant and colors is part of the UI plan.
 
 ## Rules
 
 - No literal color in component code. Use the variables.
 - Text on `--cp-accent` is always `--cp-on-accent`.
-- Gradients only on large surfaces and borders, not behind text.
 - State is never shown by color alone.

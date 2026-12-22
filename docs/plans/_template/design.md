@@ -15,5 +15,5 @@ v1 | YYYY-MM-DD | first version
 - Whitelisted methods (permission check, HTTP method):
 - Realtime events and background jobs:
 - Patches, fixtures, behaviour without optional parts:
-- Open-core split (core / Enterprise) and the connecting hook:
+- Compass core or consumer app, and the connecting hook:
 - Data leaving the instance, and to whom:
