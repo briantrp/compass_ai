@@ -11,5 +11,6 @@ export const validBoot: BootData = {
 	data_kinds: ["a"],
 	summary_blocked_doctypes: [],
 	limit: null,
+	writes_enabled: true,
 	chat_providers: [],
 }

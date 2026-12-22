@@ -10,6 +10,8 @@ const reasons: GateReason[] = [
 	"no_role",
 	"no_admin_role",
 	"no_skill_role",
+	"no_agent_role",
+	"no_agent_user_role",
 	"off_disabled",
 	"off_no_provider",
 	"off_untested",

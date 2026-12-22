@@ -14,6 +14,8 @@ beforeEach(() => {
 const open = () => mountAt(GeneralSettings, "/settings/general")
 const inputs = (w: Awaited<ReturnType<typeof open>>) => w.findAll("input[type=number]")
 
+const writeSwitch = (w: Awaited<ReturnType<typeof open>>) => w.find("input[data-test=write-actions]")
+
 describe("GeneralSettings", () => {
 	it("rejects 0 and negative retention", async () => {
 		const w = await open()
@@ -28,9 +30,44 @@ describe("GeneralSettings", () => {
 	it("rejects a negative limit but allows 0 (unlimited)", async () => {
 		const w = await open()
 		await inputs(w)[1]!.setValue("-1")
-		expect(w.text()).toContain("0 means no limit")
+		expect(w.text()).toContain("Enter a whole number of 0 or more.")
+		await w.find("form").trigger("submit")
+		expect(saveDoc).not.toHaveBeenCalled()
 		await inputs(w)[1]!.setValue("0")
-		expect(w.text()).not.toContain("0 means no limit")
+		expect(w.text()).not.toContain("Enter a whole number of 0 or more.")
+		vi.mocked(saveDoc).mockResolvedValue(ok(settingsDoc({ daily_token_limit: 0 })) as never)
+		await w.find("form").trigger("submit")
+		await flushPromises()
+		expect(vi.mocked(saveDoc).mock.calls[0]![0]).toMatchObject({ daily_token_limit: 0 })
+	})
+
+	it("shows the write switch as off when the value is missing or 0", async () => {
+		for (const patch of [{}, { write_actions_enabled: 0 as const }]) {
+			vi.mocked(getDoc).mockResolvedValue(ok(settingsDoc(patch)) as never)
+			const w = await open()
+			expect((writeSwitch(w).element as HTMLInputElement).checked).toBe(false)
+			w.unmount()
+		}
+	})
+
+	it("ties the warning to the write switch", async () => {
+		const w = await open()
+		const ids = (writeSwitch(w).attributes("aria-describedby") ?? "").split(" ")
+		const text = ids.map((id) => document.getElementById(id)?.textContent ?? "").join(" ")
+		expect(text).toContain("Nothing is written until the user approves the proposal.")
+	})
+
+	it("saves the write switch only after Save, on and off", async () => {
+		vi.mocked(saveDoc).mockImplementation(async (doc) => ok(doc) as never)
+		const w = await open()
+		for (const [checked, value] of [[true, 1], [false, 0]] as const) {
+			vi.mocked(saveDoc).mockClear()
+			await writeSwitch(w).setValue(checked)
+			expect(saveDoc).not.toHaveBeenCalled()
+			await w.find("form").trigger("submit")
+			await flushPromises()
+			expect(vi.mocked(saveDoc).mock.calls[0]![0]).toMatchObject({ write_actions_enabled: value })
+		}
 	})
 
 	it("saves the whole document", async () => {

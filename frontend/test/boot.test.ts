@@ -12,6 +12,12 @@ describe("readBoot", () => {
 	it("ignores unknown extra fields", () => {
 		expect(parseBootData({ ...validBoot, extra: 1 })?.can_chat).toBe(true)
 	})
+	it("reads the write switch; without it the server decides on approval", () => {
+		expect(parseBootData({ ...validBoot, writes_enabled: false })?.writes_enabled).toBe(false)
+		const rest: Record<string, unknown> = { ...validBoot }
+		delete rest.writes_enabled
+		expect(parseBootData(rest)?.writes_enabled).toBe(true)
+	})
 	it("fails on a missing field", () => {
 		const rest: Record<string, unknown> = { ...validBoot }
 		delete rest.rag

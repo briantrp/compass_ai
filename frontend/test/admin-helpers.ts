@@ -19,6 +19,7 @@ export function bootData(access: Partial<BootData["access"]> = {}): BootData {
 		summary_blocked_doctypes: [],
 		limit: null,
 		chat_providers: [],
+		writes_enabled: true,
 	}
 }
 
@@ -51,6 +52,7 @@ export function settingsDoc(patch: Partial<SettingsDoc> = {}): SettingsDoc {
 		chat_provider: null,
 		embedding_provider: null,
 		retention_days: 90,
+		audit_retention_days: 365,
 		daily_token_limit: 200000,
 		apps: [],
 		summary_doctypes: [],
