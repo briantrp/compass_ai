@@ -421,16 +421,6 @@
     "@floating-ui/dom" "^1.8.1"
     "@floating-ui/utils" "^0.2.13"
 
-"@fontsource-variable/figtree@^5.2.0":
-  version "5.3.1"
-  resolved "https://registry.yarnpkg.com/@fontsource-variable/figtree/-/figtree-5.3.1.tgz#3324f1bb10a408e0d716e48461732c5dc725cfbe"
-  integrity sha512-TIXA8zIYPrUg5Vk3dNvKxRcQdUxx8rXs4UWPg6/YCb1C5WhxQjsVc9KUMRAtyjiD1+Q7MZi13/34AbGTJWkiLw==
-
-"@fontsource-variable/onest@^5.2.0":
-  version "5.3.2"
-  resolved "https://registry.yarnpkg.com/@fontsource-variable/onest/-/onest-5.3.2.tgz#dac1639fc90520af2ee1ee017e3b27f251dd2ed2"
-  integrity sha512-rxvxSvCVTwzIX8tg6GCrvhlumgTmLF1ehIVlUXrw+uiX4neFgS5g8eT3zalksoXjlUzY3igg9Rr72h3hKbwc4w==
-
 "@humanfs/core@^0.19.2":
   version "0.19.2"
   resolved "https://registry.yarnpkg.com/@humanfs/core/-/core-0.19.2.tgz#a8272ca03b2acf492670222b2320b6c421bfde60"
@@ -2413,6 +2403,11 @@ fraction.js@^5.3.4:
   version "5.3.4"
   resolved "https://registry.yarnpkg.com/fraction.js/-/fraction.js-5.3.4.tgz#8c0fcc6a9908262df4ed197427bdeef563e0699a"
   integrity sha512-1X1NTtiJphryn/uLQz3whtY6jK3fTqoE3ohKs0tT+Ujr1W59oopxmoEh7Lu5p6vBaPbgoM0bzveAW4Qi5RyWDQ==
+
+frappe-charts@2.3.0:
+  version "2.3.0"
+  resolved "https://registry.yarnpkg.com/frappe-charts/-/frappe-charts-2.3.0.tgz#93a6970a6a5dd895aa17e65a6ab03911ecf6f62d"
+  integrity sha512-dj+fcBC5hHHiW3rchKfdw7L0B6LG+nm5OnZMfAykOvSi/iZO3HM69uSNMyAISFLBV7n4CjgAwRB2nEWMv0UexQ==
 
 frappe-ui@1.0.2:
   version "1.0.2"

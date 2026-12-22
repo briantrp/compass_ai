@@ -12,7 +12,7 @@ import { kaiStateFor } from "@/components/kai/kaiState"
 import { __ } from "@/i18n/translate"
 import { useChatStore } from "@/stores/chat"
 import type { MessageItem, SourceItem, ToolCallInfo } from "@/types/chat"
-import MessageContent from "./MessageContent.vue"
+import MessageContent from "./AnswerContent.vue"
 import PageContextChip from "@/chat/components/PageContextChip.vue"
 import ReasoningBlock from "./ReasoningBlock.vue"
 import SourceList from "./SourceList.vue"
@@ -70,6 +70,7 @@ const idle = computed(() => !!live.value && !text.value && !reasoning.value && t
 			<!-- header line of the message: the avatar sits left of it, the content hangs below, indented -->
 			<p class="flex h-8 items-center text-sm font-semibold text-foreground">Kai</p>
 			<DayCheckpoint v-if="streaming?.notices.includes('context_cut')" :label="__('Earlier messages are summarised')" class="px-0" />
+			<DayCheckpoint v-if="streaming?.notices.includes('redacted')" :label="__('Sensitive values were redacted')" class="px-0" />
 			<ReasoningBlock :text="reasoning" :streaming="streaming !== null && streaming.text === ''" />
 			<TurnSteps :tools="tools" :sources="sources" :running="!!live" :message="message.name" />
 			<div class="leading-relaxed">

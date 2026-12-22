@@ -43,4 +43,4 @@ their own licences in `node_modules`.
 
 ## Fonts
 
-- Figtree and Onest, self-hosted through `@fontsource-variable/*`. Licence: SIL Open Font License 1.1.
+- Inter, self-hosted from the files shipped by `frappe-ui`. Licence: SIL Open Font License 1.1.
