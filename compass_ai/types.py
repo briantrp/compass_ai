@@ -21,6 +21,14 @@ StreamKind = Literal["text", "reasoning", "tool_call", "usage", "finish"]
 
 
 @dataclass(frozen=True, slots=True)
+class RedactionOptions:
+	"""The switchable kinds. Tokens, keys, passwords and AHV numbers are always redacted."""
+
+	cards: bool = True
+	ibans: bool = True
+
+
+@dataclass(frozen=True, slots=True)
 class ProviderConfig:
 	name: str
 	base_url: str
@@ -31,6 +39,7 @@ class ProviderConfig:
 	allow_private: bool = False
 	approved_address: str | None = None
 	dimension: int | None = None
+	redaction: RedactionOptions = RedactionOptions()
 
 
 @dataclass(frozen=True, slots=True)
@@ -101,6 +110,7 @@ class ToolResult:
 	error_code: str = ""
 	truncated: bool = False
 	sources: tuple[SourceRef, ...] = ()
+	action: str = ""  # name of the Compass Action a write call created
 
 
 class HandlerReturn(TypedDict, total=False):
@@ -120,6 +130,7 @@ class ToolContext:
 	request_id: str
 	blocks: frozenset[tuple[str, str]]  # blocked (doctype, fieldname), read once per turn
 	sources: SourceRegistry  # numbers sources [n], at most 12
+	agent_run: str = ""  # set when a scheduled agent makes the calls
 
 
 ToolHandler = Callable[[ToolContext, dict], HandlerReturn]
@@ -178,3 +189,5 @@ class BootData:
 	limit: DailyLimit | None
 	# active chat providers the user may pick; today exactly the one of the settings
 	chat_providers: tuple[dict[str, str], ...] = ()
+	# Compass and its write switch are on: proposals can be approved
+	writes_enabled: bool = False
