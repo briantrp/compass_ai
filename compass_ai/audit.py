@@ -1,5 +1,6 @@
-"""Audit events. The core stores nothing: it reports to sinks that other apps register in the hook
-`compass_audit_sinks`. Emission waits for the commit, so a rolled back action reports nothing."""
+"""Audit events. Every event goes to the sinks in the hook `compass_audit_sinks`: the built-in one
+(`audit_store`, the DocType Compass Audit Event) and any that other apps register. Emission waits for the
+commit, so a rolled back action reports nothing."""
 
 from __future__ import annotations
 
@@ -18,6 +19,13 @@ PROVIDER_CHANGED = "PROVIDER_CHANGED"
 RETENTION_CHANGED = "RETENTION_CHANGED"
 SUMMARY_DOCTYPE_TOGGLED = "SUMMARY_DOCTYPE_TOGGLED"
 SETTINGS_CHANGED = "SETTINGS_CHANGED"
+# write tools with approval: one event per transition of a Compass Action
+TOOL_ACTION_PROPOSED = "TOOL_ACTION_PROPOSED"
+TOOL_ACTION_APPROVED = "TOOL_ACTION_APPROVED"
+TOOL_ACTION_REJECTED = "TOOL_ACTION_REJECTED"
+TOOL_ACTION_EXECUTED = "TOOL_ACTION_EXECUTED"
+TOOL_ACTION_FAILED = "TOOL_ACTION_FAILED"
+TOOL_ACTION_EXPIRED = "TOOL_ACTION_EXPIRED"
 
 SETTINGS = "Compass Settings"
 # The flag set by Compass Provider and the key of the event detail share this name. It is built here so
@@ -70,7 +78,7 @@ def _dispatch(event: AuditEvent) -> None:
 
 
 def settings_snapshot(doc) -> dict:
-	"""Plain values: enabled, daily_token_limit, retention_days (int), chat_provider, embedding_provider (str),
+	"""Plain values: enabled, daily_token_limit, retention_days, audit_retention_days (int), chat_provider, embedding_provider (str),
 	apps {app: rag_enabled}, records {app: records_enabled}, summary {document_type}, blocks {document_type: frozenset(fieldname)},
 	overrides {tool_key: enabled}."""
 	blocks: dict[str, set[str]] = {}
@@ -80,6 +88,10 @@ def settings_snapshot(doc) -> dict:
 		"enabled": bool(doc.get("enabled")),
 		"daily_token_limit": int(doc.get("daily_token_limit") or 0),
 		"retention_days": int(doc.get("retention_days") or 0),
+		"audit_retention_days": int(doc.get("audit_retention_days") or 0),
+		"redact_payment_cards": bool(doc.get("redact_payment_cards")),
+		"redact_ibans": bool(doc.get("redact_ibans")),
+		"write_actions_enabled": bool(doc.get("write_actions_enabled")),
 		"chat_provider": doc.get("chat_provider") or "",
 		"embedding_provider": doc.get("embedding_provider") or "",
 		"apps": {row.app: bool(row.rag_enabled) for row in doc.get("apps") or []},
@@ -151,7 +163,17 @@ def _scalar_events(before: dict, after: dict) -> list[PlannedEvent]:
 	if before["retention_days"] != after["retention_days"]:
 		details = {"retention_days": after["retention_days"]}
 		events.append(PlannedEvent(RETENTION_CHANGED, SETTINGS, SETTINGS, details))
-	changed = {k: after[k] for k in ("enabled", "daily_token_limit") if before[k] != after[k]}
+	if before.get("audit_retention_days") != after.get("audit_retention_days"):
+		details = {"audit_retention_days": after.get("audit_retention_days")}
+		events.append(PlannedEvent(RETENTION_CHANGED, SETTINGS, SETTINGS, details))
+	keys = (
+		"enabled",
+		"write_actions_enabled",
+		"daily_token_limit",
+		"redact_payment_cards",
+		"redact_ibans",
+	)
+	changed = {k: after.get(k) for k in keys if before.get(k) != after.get(k)}
 	if changed:
 		events.append(PlannedEvent(SETTINGS_CHANGED, SETTINGS, SETTINGS, changed))
 	return events

@@ -5,6 +5,8 @@ from frappe.tests import UnitTestCase
 from compass_ai.audit import (
 	APP_RAG_TOGGLED,
 	FIELD_BLOCK_CHANGED,
+	RETENTION_CHANGED,
+	SETTINGS_CHANGED,
 	TOOL_ENABLED_CHANGED,
 	settings_events,
 )
@@ -46,6 +48,18 @@ class TestSettingsEvents(UnitTestCase):
 		events = settings_events(snap(overrides={"skill:x:y": True}), snap())
 		self.assertEqual(events[0].action, TOOL_ENABLED_CHANGED)
 		self.assertEqual(events[0].details, {"enabled": None, "kind": "skill"})
+
+	def test_settings_events_audit_retention_change_is_reported(self):
+		events = settings_events(snap(audit_retention_days=365), snap(audit_retention_days=30))
+		self.assertEqual([e.action for e in events], [RETENTION_CHANGED])
+		self.assertEqual(events[0].details, {"audit_retention_days": 30})
+
+	def test_settings_events_write_switch_is_reported_both_ways(self):
+		off, on = snap(write_actions_enabled=False), snap(write_actions_enabled=True)
+		for before, after, value in ((off, on, True), (on, off, False)):
+			events = settings_events(before, after)
+			self.assertEqual([e.action for e in events], [SETTINGS_CHANGED])
+			self.assertEqual(events[0].details, {"write_actions_enabled": value})
 
 	def test_settings_events_unchanged_snapshot_yields_nothing(self):
 		same = snap(apps={"a": True}, blocks={"User": frozenset({"a"})}, overrides={"tool:a:b": False})
