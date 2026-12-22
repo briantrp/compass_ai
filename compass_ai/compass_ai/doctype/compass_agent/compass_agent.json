@@ -1,0 +1,105 @@
+{
+ "actions": [],
+ "allow_import": 0,
+ "allow_rename": 0,
+ "creation": "2026-12-22 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "instructions",
+  "tools",
+  "schedule",
+  "enabled",
+  "next_run_on",
+  "last_run_on",
+  "stopped_reason"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "reqd": 1,
+   "length": 100,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "instructions",
+   "fieldtype": "Long Text",
+   "label": "Instructions",
+   "reqd": 1
+  },
+  {
+   "fieldname": "tools",
+   "fieldtype": "Table",
+   "label": "Tools",
+   "options": "Compass Agent Tool"
+  },
+  {
+   "fieldname": "schedule",
+   "fieldtype": "Select",
+   "label": "Schedule",
+   "options": "hourly\ndaily\nweekly",
+   "default": "daily",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled",
+   "default": "0",
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "next_run_on",
+   "fieldtype": "Datetime",
+   "label": "Next Run On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_run_on",
+   "fieldtype": "Datetime",
+   "label": "Last Run On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "stopped_reason",
+   "fieldtype": "Data",
+   "label": "Stopped Reason",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-22 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Compass AI",
+ "name": "Compass Agent",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "Compass Agent Builder",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "if_owner": 1
+  },
+  {
+   "role": "Compass User",
+   "read": 1,
+   "delete": 1,
+   "if_owner": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "naming_rule": "Random",
+ "autoname": "hash",
+ "title_field": "title",
+ "track_changes": 0
+}
