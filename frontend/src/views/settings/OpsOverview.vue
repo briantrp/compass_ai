@@ -31,6 +31,11 @@ async function load(): Promise<void> {
 onMounted(load)
 watch(period, load)
 
+function testLabel(p: OpsData["providers"][number]): string {
+	if (p.last_test_ok === null) return p.kind ? __("Not tested") : "" // a deleted provider has no test state
+	return p.last_test_ok ? __("Works") : __("Failed")
+}
+
 function isEmpty(d: OpsData): boolean {
 	return d.providers.length + d.tools.length + d.index.length + d.usage.length === 0
 }
@@ -69,7 +74,7 @@ function isEmpty(d: OpsData): boolean {
 					{ key: 'errors_today', label: __('Errors today') },
 					{ key: 'errors_period', label: __('Errors in period') },
 				]"
-				:rows="data.providers.map((p) => ({ ...p, test: p.last_test_ok ? __('Works') : __('Failed') }))"
+				:rows="data.providers.map((p) => ({ ...p, test: testLabel(p) }))"
 			/>
 			<OpsTable
 				v-if="data.tools.length"

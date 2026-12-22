@@ -3,11 +3,16 @@ import {
 	Activity,
 	Blocks,
 	BookOpen,
+	Bot,
+	ClipboardCheck,
 	Cpu,
 	FileText,
 	MessageSquare,
 	Moon,
 	PanelLeftClose,
+	Settings,
+	ShieldBan,
+	ScrollText,
 	ShieldOff,
 	SlidersHorizontal,
 	Sun,
@@ -15,7 +20,7 @@ import {
 	type LucideIcon,
 } from "lucide-vue-next"
 import { computed } from "vue"
-import { RouterLink } from "vue-router"
+import { RouterLink, useRoute } from "vue-router"
 import CompassLogo from "@/components/brand/CompassLogo.vue"
 import { useSidebar } from "@/composables/useSidebar"
 import { useTheme } from "@/composables/useTheme"
@@ -44,14 +49,21 @@ const settingsItems = computed<NavItem[]>(() => {
 			{ to: "/settings/providers", label: __("Providers"), icon: Cpu },
 			{ to: "/settings/apps", label: __("Apps and knowledge"), icon: Blocks },
 			{ to: "/settings/field-blocks", label: __("Blocked fields"), icon: ShieldOff },
+			{ to: "/settings/restrictions", label: __("Restrictions"), icon: ShieldBan },
 			{ to: "/settings/summary", label: __("Summaries"), icon: FileText },
 			{ to: "/settings/tools", label: __("Tools and skills"), icon: Wrench },
 			{ to: "/settings/ops", label: __("Operations"), icon: Activity },
+			{ to: "/settings/audit", label: __("Audit log"), icon: ScrollText },
 		)
 	}
 	if (props.access.admin || props.access.builder) list.push({ to: "/settings/skills", label: __("Skills"), icon: BookOpen })
 	return list
 })
+
+// agents are a main page of their own: the settings list stays away there, one link leads to it
+const route = useRoute()
+const onAgents = computed(() => route.path === "/agents" || route.path.startsWith("/agents/"))
+const settingsHome = computed(() => settingsItems.value[0]?.to)
 
 const themeLabel = computed(() =>
 	theme.value === "dark" ? __("Switch to light theme") : __("Switch to dark theme"),
@@ -81,8 +93,18 @@ const rowClass =
 			<MessageSquare class="h-4 w-4" aria-hidden="true" />
 			{{ __("Chat") }}
 		</a>
-		<p class="mt-2 px-2 pb-1 font-body text-[11px] font-medium uppercase tracking-wide text-cp-subtle">{{ __("Settings") }}</p>
-		<ul class="min-h-0 flex-1 space-y-px overflow-y-auto">
+		<!-- the approvals page belongs to the chat entry: a normal page load -->
+		<a v-if="access.user" href="/compass/approvals" :class="rowClass">
+			<ClipboardCheck class="h-4 w-4" aria-hidden="true" />
+			{{ __("Pending approvals") }}
+		</a>
+		<RouterLink v-if="access.builder && access.user" to="/agents" :class="rowClass" active-class="bg-cp-hover font-medium text-cp-text-strong">
+			<Bot class="h-4 w-4" aria-hidden="true" />
+			{{ __("Agents") }}
+		</RouterLink>
+		<div v-if="onAgents" class="flex-1"></div>
+		<p v-if="!onAgents && settingsItems.length" class="mt-2 px-2 pb-1 font-body text-[11px] font-medium uppercase tracking-wide text-cp-subtle">{{ __("Settings") }}</p>
+		<ul v-if="!onAgents" class="min-h-0 flex-1 space-y-px overflow-y-auto">
 			<li v-for="item in settingsItems" :key="item.to">
 				<RouterLink :to="item.to" :class="rowClass" active-class="bg-cp-hover font-medium text-cp-text-strong">
 					<component :is="item.icon" v-if="item.icon" class="h-4 w-4" aria-hidden="true" />
@@ -91,6 +113,10 @@ const rowClass =
 			</li>
 		</ul>
 		<div class="border-t cp-line pt-1">
+			<RouterLink v-if="onAgents && settingsHome" :to="settingsHome" :class="rowClass">
+				<Settings class="h-4 w-4" aria-hidden="true" />
+				{{ __("Settings") }}
+			</RouterLink>
 			<button type="button" :class="rowClass" :aria-label="themeLabel" @click="toggleTheme">
 				<component :is="theme === 'dark' ? Sun : Moon" class="h-4 w-4" aria-hidden="true" />
 				{{ theme === "dark" ? __("Light theme") : __("Dark theme") }}

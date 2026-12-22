@@ -36,6 +36,16 @@ const copy = computed<Copy>(() => {
 				title: __("Skills are not available for your account"),
 				text: __("You need the role Compass Agent Builder or Compass Admin to edit skills."),
 			}
+		case "no_agent_role":
+			return {
+				title: __("Agents are not available for your account"),
+				text: __("You need the role Compass Agent Builder to use agents."),
+			}
+		case "no_agent_user_role":
+			return {
+				title: __("Agents are not available for your account"),
+				text: __("You need the role Compass User. Ask a Compass admin to assign it."),
+			}
 		case "off_disabled":
 			return { title: __("Kai is switched off"), text: __("Compass is switched off on this site.") }
 		case "off_no_provider":

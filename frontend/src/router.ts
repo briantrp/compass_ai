@@ -34,11 +34,18 @@ export const routes: RouteRecordRaw[] = [
 	route("/settings/providers/:name", "settings-provider", "settings", __("Providers"), () => import("./views/settings/ProviderForm.vue")),
 	route("/settings/apps", "settings-apps", "settings", __("Apps and knowledge"), () => import("./views/settings/AppsRag.vue")),
 	route("/settings/field-blocks", "settings-field-blocks", "settings", __("Blocked fields"), () => import("./views/settings/FieldBlocks.vue")),
+	route("/settings/restrictions", "settings-restrictions", "settings", __("Restrictions"), () => import("./views/settings/Restrictions.vue")),
 	route("/settings/summary", "settings-summary", "settings", __("Summaries"), () => import("./views/settings/SummaryDoctypes.vue")),
 	route("/settings/tools", "settings-tools", "settings", __("Tools and skills"), () => import("./views/settings/ToolsSkills.vue")),
 	route("/settings/ops", "settings-ops", "settings", __("Operations"), () => import("./views/settings/OpsOverview.vue")),
+	route("/settings/audit", "settings-audit", "settings", __("Audit log"), () => import("./views/settings/AuditLog.vue")),
 	route("/settings/skills", "skills-list", "skills", __("Skills"), () => import("./views/settings/SkillList.vue")),
 	route("/settings/skills/:name", "skill", "skills", __("Skills"), () => import("./views/settings/SkillForm.vue")),
+	route("/agents", "agents-list", "agents", __("Agents"), () => import("./views/agents/AgentList.vue")),
+	route("/agents/:name", "agent", "agents", __("Agents"), () => import("./views/agents/AgentForm.vue")),
+	// agents used to live under the settings
+	{ path: "/settings/agents", redirect: "/agents" },
+	{ path: "/settings/agents/:name", redirect: (to) => `/agents/${encodeURIComponent(String(to.params.name))}` },
 	{ path: "/:pathMatch(.*)*", redirect: "/settings/general" },
 ]
 

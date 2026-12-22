@@ -33,18 +33,19 @@ const options = (kind: string) => [
 	...providers.value.filter((p) => p.kind === kind).map((p) => ({ label: p.name, value: p.name })),
 ]
 
-const retentionError = computed(() => {
-	const v = doc.value?.retention_days
-	return Number.isInteger(v) && (v as number) >= 1 ? "" : __("Enter a whole number of 1 or more.")
-})
+const daysError = (v: number | undefined): string =>
+	Number.isInteger(v) && (v as number) >= 1 ? "" : __("Enter a whole number of 1 or more.")
+const retentionError = computed(() => daysError(doc.value?.retention_days))
+const auditError = computed(() => daysError(doc.value?.audit_retention_days))
 // 0 means unlimited (DECISIONS 3)
 const limitError = computed(() => {
 	const v = doc.value?.daily_token_limit
 	return Number.isInteger(v) && (v as number) >= 0 ? "" : __("Enter a whole number of 0 or more. 0 means no limit.")
 })
-const invalid = computed(() => retentionError.value !== "" || limitError.value !== "")
+const invalid = computed(() => [retentionError, auditError, limitError].some((e) => e.value !== ""))
 
-function setNumber(key: "retention_days" | "daily_token_limit", value: unknown): void {
+type NumberKey = "retention_days" | "audit_retention_days" | "daily_token_limit"
+function setNumber(key: NumberKey, value: unknown): void {
 	if (doc.value) doc.value[key] = value === "" || value === null ? NaN : Number(value)
 }
 
@@ -89,9 +90,29 @@ async function onSave(): Promise<void> {
 				<FormControl
 					type="number"
 					:label="__('Daily token limit')"
+					:description="__('Per user. 0 means no limit.')"
 					:model-value="doc.daily_token_limit"
 					:error="limitError"
 					@update:model-value="(v: unknown) => setNumber('daily_token_limit', v)"
+				/>
+				<FormControl
+					type="number"
+					:label="__('Keep the audit log for (days)')"
+					:model-value="doc.audit_retention_days"
+					:error="auditError"
+					@update:model-value="(v: unknown) => setNumber('audit_retention_days', v)"
+				/>
+				<FormControl
+					type="checkbox"
+					:label="__('Redact payment card numbers')"
+					:model-value="doc.redact_payment_cards !== 0"
+					@update:model-value="(v: boolean) => (doc!.redact_payment_cards = v ? 1 : 0)"
+				/>
+				<FormControl
+					type="checkbox"
+					:label="__('Redact IBANs')"
+					:model-value="doc.redact_ibans !== 0"
+					@update:model-value="(v: boolean) => (doc!.redact_ibans = v ? 1 : 0)"
 				/>
 				<FormControl
 					type="select"
@@ -106,6 +127,19 @@ async function onSave(): Promise<void> {
 					:options="options('embedding')"
 					:model-value="doc.embedding_provider ?? ''"
 					@update:model-value="(v: string) => (doc!.embedding_provider = v || null)"
+				/>
+				<!-- a missing value counts as off: only an explicit 1 lets Kai propose changes -->
+				<FormControl
+					type="checkbox"
+					data-test="write-actions"
+					:label="__('Allow write actions')"
+					:description="
+						__(
+							'Warning: Kai and agents can then propose comments, field changes and new drafts. Nothing is written until the user approves the proposal. An approved change is saved with the rights of that user and can trigger notifications or other automations of your site.',
+						)
+					"
+					:model-value="doc.write_actions_enabled === 1"
+					@update:model-value="(v: boolean) => (doc!.write_actions_enabled = v ? 1 : 0)"
 				/>
 				<RouterLink to="/settings/providers" class="w-fit underline">{{ __("Manage providers") }}</RouterLink>
 				<p v-if="conflict" role="alert" class="font-semibold">
